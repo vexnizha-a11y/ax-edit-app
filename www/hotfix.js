@@ -1,6 +1,7 @@
 (function(){
   const origFetch = window.fetch;
 
+  // --- TASK 1: Hindi / Marathi / English Captions ---
   async function translateWithGroq(text, targetLang, authHeader) {
     try {
       const res = await origFetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -32,7 +33,6 @@
       const langVal = langEl ? langEl.value : 'hinglish';
       const urlStr = typeof url === 'string' ? url : (url && url.url ? url.url : '');
 
-      // 1. Groq Whisper (Hindi / Marathi / English)
       if (urlStr.includes('api.groq.com/openai/v1/audio/transcriptions') && opts && opts.body instanceof FormData) {
         let authHeader = '';
         if (opts.headers) {
@@ -74,7 +74,6 @@
           return res;
         }
 
-        // Auto-convert Whisper output into strict Marathi or Hindi Devanagari
         try {
           const clone = res.clone();
           const data = await clone.json();
@@ -108,7 +107,6 @@
         return res;
       }
 
-      // 2. Gemini Director & Polish Fix
       if (urlStr.includes('generativelanguage.googleapis.com') && opts && typeof opts.body === 'string') {
         let rule = '';
         if (langVal === 'hindi') {
@@ -125,4 +123,67 @@
     } catch (e) {}
     return origFetch.call(this, url, opts);
   };
+
+  // --- TASK 2: Keep ONLY "Editorial Mix" & "Cream 3-Font Wipe" (Normal + Sticker Style) ---
+  function pruneStyles() {
+    try {
+      const keep = ['editorial mix', 'cream 3-font wipe'];
+      const nodes = Array.from(document.querySelectorAll('div, button, li, option, span, label'));
+      const edNodes = nodes.filter(el => {
+        if (!el.isConnected) return false;
+        const t = (el.textContent || '').toLowerCase();
+        if (!t.includes('editorial mix')) return false;
+        return !Array.from(el.children).some(c => (c.textContent || '').toLowerCase().includes('editorial mix'));
+      });
+
+      const done = new Set();
+      edNodes.forEach(edEl => {
+        let parent = edEl.parentElement;
+        let depth = 0;
+        while (parent && parent !== document.body && depth < 8) {
+          const pText = (parent.textContent || '').toLowerCase();
+          if (pText.includes('cream 3-font wipe')) {
+            if (!done.has(parent)) {
+              done.add(parent);
+              const kept = [];
+              Array.from(parent.children).forEach(child => {
+                const ct = (child.textContent || '').toLowerCase();
+                if (keep.some(k => ct.includes(k))) {
+                  kept.push(child);
+                } else {
+                  child.remove();
+                }
+              });
+              if (kept.length > 0 && parent.tagName !== 'SELECT') {
+                const hasActive = kept.some(k => k.classList.contains('active') || k.classList.contains('selected'));
+                if (!hasActive) kept[0].click();
+              } else if (parent.tagName === 'SELECT' && kept.length > 0) {
+                const cur = (parent.options[parent.selectedIndex]?.textContent || '').toLowerCase();
+                if (!keep.some(k => cur.includes(k))) {
+                  parent.selectedIndex = 0;
+                  parent.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+              }
+            }
+            break;
+          }
+          parent = parent.parentElement;
+          depth++;
+        }
+      });
+    } catch (e) {}
+  }
+
+  let pruneTimer = null;
+  function schedulePrune() {
+    clearTimeout(pruneTimer);
+    pruneTimer = setTimeout(pruneStyles, 80);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    pruneStyles();
+    const obs = new MutationObserver(schedulePrune);
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  window.addEventListener('load', pruneStyles);
 })();
