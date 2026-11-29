@@ -1,0 +1,8 @@
+{
+  "appId": "com.axedit.studio",
+  "appName": "AX EDIT",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
