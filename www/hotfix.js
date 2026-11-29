@@ -124,53 +124,86 @@
     return origFetch.call(this, url, opts);
   };
 
-  // --- TASK 2: Instant (0ms) zero-glitch removal of unwanted style cards ---
-  const removeList = [
-    'ax editorial dark',
-    'cinematic mesh',
-    'karaoke highlight',
-    'bold lines',
-    'luxe gold',
-    'viral meme (pop)'
-  ];
-
-  function pruneStyleCards() {
+  // --- TASK 2 + TASK 3: Clean STYLES array & Add "Paper Collage Pro" (Normal + Sticker) ---
+  function setupStyles() {
     try {
-      const all = document.querySelectorAll('div, button, li, option, span, p, h1, h2, h3, h4');
-      for (let i = 0; i < all.length; i++) {
-        const el = all[i];
-        if (!el.isConnected) continue;
-        const txt = (el.textContent || '').trim().toLowerCase();
-        if (!txt || txt.includes('editorial mix')) continue;
-        if (!removeList.some(name => txt.includes(name))) continue;
-
-        let cur = el;
-        while (cur && cur.parentElement && cur.parentElement !== document.body) {
-          const pTxt = (cur.parentElement.textContent || '').toLowerCase();
-          if (pTxt.includes('editorial mix')) {
-            cur.style.display = 'none';
-            cur.remove();
-            break;
+      if (typeof STYLES !== 'undefined' && Array.isArray(STYLES)) {
+        const keepIds = ['editorial-mix', 'sticker-editorial-mix'];
+        for (let i = STYLES.length - 1; i >= 0; i--) {
+          if (!keepIds.includes(STYLES[i].id)) {
+            STYLES.splice(i, 1);
           }
-          cur = cur.parentElement;
         }
+
+        // Add Paper Collage Pro (Normal Style)
+        if (!STYLES.some(s => s.id === 'paper-collage')) {
+          STYLES.push({
+            id: 'paper-collage',
+            name: 'Paper Collage Pro',
+            group: 'normal',
+            mode: 'editorial',
+            bg: '#F5F5F3',
+            text: '#111111',
+            palette: ['#C62828', '#1D4ED8'],
+            font: 'Bebas Neue',
+            anim: 'pop',
+            liveBg: false,
+            isPro: false,
+            tag: 'Paper · Red/Blue Hero · Pop'
+          });
+        }
+
+        // Add Paper Collage Pro + Stickers (Sticker Style)
+        if (!STYLES.some(s => s.id === 'sticker-paper-collage')) {
+          STYLES.push({
+            id: 'sticker-paper-collage',
+            name: 'Paper Collage Pro + Stickers',
+            group: 'sticker',
+            mode: 'editorial',
+            bg: '#F5F5F3',
+            text: '#111111',
+            palette: ['#C62828', '#1D4ED8'],
+            font: 'Bebas Neue',
+            anim: 'pop',
+            liveBg: false,
+            isPro: true,
+            tag: 'Paper · Red/Blue · Stickers'
+          });
+        }
+
+        // Re-render style cards immediately so new styles show up cleanly
+        if (typeof renderStyleGrid === 'function') renderStyleGrid();
+        else if (typeof switchStyleGroup === 'function') switchStyleGroup('normal');
       }
     } catch (e) {}
   }
 
-  // Run synchronously (0ms delay) on every DOM mutation so browser never paints removed cards
-  const obs = new MutationObserver(() => {
-    pruneStyleCards();
-  });
-
-  if (document.body) {
-    pruneStyleCards();
-    obs.observe(document.body, { childList: true, subtree: true });
-  } else {
-    document.addEventListener('DOMContentLoaded', () => {
-      pruneStyleCards();
-      obs.observe(document.body, { childList: true, subtree: true });
-    });
+  // Subtle paper vignette overlay on canvas when Paper Collage Pro is active
+  if (typeof renderFrame === 'function') {
+    const _origRenderFrame = renderFrame;
+    renderFrame = function(rawTime, isExporting) {
+      const res = _origRenderFrame.apply(this, arguments);
+      try {
+        if (typeof state !== 'undefined' && (state.selectedStyleId === 'paper-collage' || state.selectedStyleId === 'sticker-paper-collage')) {
+          const cvs = document.querySelector('canvas');
+          if (cvs) {
+            const ctx = cvs.getContext('2d');
+            const w = cvs.width, h = cvs.height;
+            const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.32, w / 2, h / 2, Math.max(w, h) * 0.72);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, 'rgba(0,0,0,0.08)');
+            ctx.save();
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+            ctx.restore();
+          }
+        }
+      } catch (e) {}
+      return res;
+    };
   }
-  window.addEventListener('load', pruneStyleCards);
+
+  setupStyles();
+  document.addEventListener('DOMContentLoaded', setupStyles);
+  window.addEventListener('load', setupStyles);
 })();
