@@ -124,49 +124,53 @@
     return origFetch.call(this, url, opts);
   };
 
-  // --- TASK 2: Remove the 5 circled style cards (keep only Editorial Mix) ---
+  // --- TASK 2: Instant (0ms) zero-glitch removal of unwanted style cards ---
   const removeList = [
     'ax editorial dark',
     'cinematic mesh',
     'karaoke highlight',
     'bold lines',
-    'luxe gold'
+    'luxe gold',
+    'viral meme (pop)'
   ];
 
   function pruneStyleCards() {
     try {
       const all = document.querySelectorAll('div, button, li, option, span, p, h1, h2, h3, h4');
-      all.forEach(el => {
-        if (!el.isConnected) return;
+      for (let i = 0; i < all.length; i++) {
+        const el = all[i];
+        if (!el.isConnected) continue;
         const txt = (el.textContent || '').trim().toLowerCase();
-        if (!txt || txt.includes('editorial mix')) return;
-        if (!removeList.some(name => txt.includes(name))) return;
+        if (!txt || txt.includes('editorial mix')) continue;
+        if (!removeList.some(name => txt.includes(name))) continue;
 
-        // Walk up to the exact card whose parent contains "editorial mix"
         let cur = el;
         while (cur && cur.parentElement && cur.parentElement !== document.body) {
           const pTxt = (cur.parentElement.textContent || '').toLowerCase();
           if (pTxt.includes('editorial mix')) {
+            cur.style.display = 'none';
             cur.remove();
-            return;
+            break;
           }
           cur = cur.parentElement;
         }
-      });
+      }
     } catch (e) {}
   }
 
-  let timer = null;
-  function schedulePrune() {
-    clearTimeout(timer);
-    timer = setTimeout(pruneStyleCards, 50);
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
+  // Run synchronously (0ms delay) on every DOM mutation so browser never paints removed cards
+  const obs = new MutationObserver(() => {
     pruneStyleCards();
-    const obs = new MutationObserver(schedulePrune);
-    obs.observe(document.body, { childList: true, subtree: true });
   });
+
+  if (document.body) {
+    pruneStyleCards();
+    obs.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener('DOMContentLoaded', () => {
+      pruneStyleCards();
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  }
   window.addEventListener('load', pruneStyleCards);
-  setInterval(pruneStyleCards, 1000);
 })();
