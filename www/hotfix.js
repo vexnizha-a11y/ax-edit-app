@@ -124,66 +124,49 @@
     return origFetch.call(this, url, opts);
   };
 
-  // --- TASK 2: Keep ONLY "Editorial Mix" & "Cream 3-Font Wipe" (Normal + Sticker Style) ---
-  function pruneStyles() {
-    try {
-      const keep = ['editorial mix', 'cream 3-font wipe'];
-      const nodes = Array.from(document.querySelectorAll('div, button, li, option, span, label'));
-      const edNodes = nodes.filter(el => {
-        if (!el.isConnected) return false;
-        const t = (el.textContent || '').toLowerCase();
-        if (!t.includes('editorial mix')) return false;
-        return !Array.from(el.children).some(c => (c.textContent || '').toLowerCase().includes('editorial mix'));
-      });
+  // --- TASK 2: Remove the 5 circled style cards (keep only Editorial Mix) ---
+  const removeList = [
+    'ax editorial dark',
+    'cinematic mesh',
+    'karaoke highlight',
+    'bold lines',
+    'luxe gold'
+  ];
 
-      const done = new Set();
-      edNodes.forEach(edEl => {
-        let parent = edEl.parentElement;
-        let depth = 0;
-        while (parent && parent !== document.body && depth < 8) {
-          const pText = (parent.textContent || '').toLowerCase();
-          if (pText.includes('cream 3-font wipe')) {
-            if (!done.has(parent)) {
-              done.add(parent);
-              const kept = [];
-              Array.from(parent.children).forEach(child => {
-                const ct = (child.textContent || '').toLowerCase();
-                if (keep.some(k => ct.includes(k))) {
-                  kept.push(child);
-                } else {
-                  child.remove();
-                }
-              });
-              if (kept.length > 0 && parent.tagName !== 'SELECT') {
-                const hasActive = kept.some(k => k.classList.contains('active') || k.classList.contains('selected'));
-                if (!hasActive) kept[0].click();
-              } else if (parent.tagName === 'SELECT' && kept.length > 0) {
-                const cur = (parent.options[parent.selectedIndex]?.textContent || '').toLowerCase();
-                if (!keep.some(k => cur.includes(k))) {
-                  parent.selectedIndex = 0;
-                  parent.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-              }
-            }
-            break;
+  function pruneStyleCards() {
+    try {
+      const all = document.querySelectorAll('div, button, li, option, span, p, h1, h2, h3, h4');
+      all.forEach(el => {
+        if (!el.isConnected) return;
+        const txt = (el.textContent || '').trim().toLowerCase();
+        if (!txt || txt.includes('editorial mix')) return;
+        if (!removeList.some(name => txt.includes(name))) return;
+
+        // Walk up to the exact card whose parent contains "editorial mix"
+        let cur = el;
+        while (cur && cur.parentElement && cur.parentElement !== document.body) {
+          const pTxt = (cur.parentElement.textContent || '').toLowerCase();
+          if (pTxt.includes('editorial mix')) {
+            cur.remove();
+            return;
           }
-          parent = parent.parentElement;
-          depth++;
+          cur = cur.parentElement;
         }
       });
     } catch (e) {}
   }
 
-  let pruneTimer = null;
+  let timer = null;
   function schedulePrune() {
-    clearTimeout(pruneTimer);
-    pruneTimer = setTimeout(pruneStyles, 80);
+    clearTimeout(timer);
+    timer = setTimeout(pruneStyleCards, 50);
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    pruneStyles();
+    pruneStyleCards();
     const obs = new MutationObserver(schedulePrune);
     obs.observe(document.body, { childList: true, subtree: true });
   });
-  window.addEventListener('load', pruneStyles);
+  window.addEventListener('load', pruneStyleCards);
+  setInterval(pruneStyleCards, 1000);
 })();
