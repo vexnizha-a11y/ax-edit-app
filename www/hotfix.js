@@ -1,10 +1,18 @@
 (function(){
   const origFetch = window.fetch;
 
-  // --- TASK 1: Hindi / Marathi / English Captions ---
+  // Helper: Fetch with 20s timeout so processing never hangs forever
+  function fetchWithTimeout(url, opts, ms = 20000) {
+    const ctrl = new AbortController();
+    const id = setTimeout(() => ctrl.abort(), ms);
+    const merged = Object.assign({}, opts || {}, { signal: ctrl.signal });
+    return origFetch.call(window, url, merged).finally(() => clearTimeout(id));
+  }
+
+  // --- TASK 1: Hindi / Marathi / English Captions (with timeout protection) ---
   async function translateWithGroq(text, targetLang, authHeader) {
     try {
-      const res = await origFetch('https://api.groq.com/openai/v1/chat/completions', {
+      const res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -18,7 +26,7 @@
             content: `Translate the following text into pure natural ${targetLang} Devanagari script. Return ONLY the translated text, nothing else:\n\n${text}`
           }]
         })
-      });
+      }, 15000);
       if (!res.ok) return null;
       const data = await res.json();
       return data.choices?.[0]?.message?.content?.trim() || null;
@@ -51,11 +59,13 @@
           opts.body.set('model', 'whisper-large-v3');
           opts.body.delete('language');
           opts.body.set('prompt', 'Translate into clean natural English.');
-          const transRes = await origFetch.call(this, transUrl, opts);
-          if (transRes.ok) return transRes;
+          try {
+            const transRes = await fetchWithTimeout(transUrl, opts, 25000);
+            if (transRes.ok) return transRes;
+          } catch (e) {}
           opts.body.set('model', origModel);
           opts.body.set('language', 'en');
-          return origFetch.call(this, urlStr, opts);
+          return fetchWithTimeout(urlStr, opts, 25000);
         }
 
         if (langVal === 'hindi') {
@@ -69,7 +79,7 @@
           opts.body.set('prompt', 'Hey guys, kya tum bhi apni video ko professional look dena chahte ho?');
         }
 
-        const res = await origFetch.call(this, urlStr, opts);
+        const res = await fetchWithTimeout(urlStr, opts, 25000);
         if (!res.ok || !authHeader || (langVal !== 'marathi' && langVal !== 'hindi')) {
           return res;
         }
@@ -119,83 +129,97 @@
         if (rule && !opts.body.includes('STRICT LANGUAGE RULE')) {
           opts.body = opts.body.replace(/"text"\s*:\s*"/, '"text":"' + rule);
         }
+        return fetchWithTimeout(url, opts, 25000);
       }
     } catch (e) {}
     return origFetch.call(this, url, opts);
   };
 
-  // --- TASK 2 + TASK 3: Clean STYLES array & Add "Paper Collage Pro" (Normal + Sticker) ---
+  // --- SAFE UNIVERSAL STYLE REGISTER (prevents future styles from ever freezing) ---
+  window.AX_ADD_STYLE = function(cfg) {
+    if (typeof STYLES === 'undefined' || !Array.isArray(STYLES)) return;
+    if (STYLES.some(s => s.id === cfg.id)) return;
+    STYLES.push(Object.assign({
+      mode: 'editorial',
+      bg: '#F5F5F3',
+      text: '#111111',
+      palette: ['#C62828', '#1D4ED8'],
+      font: 'Montserrat',
+      anim: 'pop',
+      liveBg: false,
+      isPro: false,
+      tag: 'Custom Style'
+    }, cfg));
+  };
+
   function setupStyles() {
     try {
       if (typeof STYLES !== 'undefined' && Array.isArray(STYLES)) {
-        const keepIds = ['editorial-mix', 'sticker-editorial-mix'];
+        const keepIds = ['editorial-mix', 'sticker-editorial-mix', 'paper-collage', 'sticker-paper-collage'];
         for (let i = STYLES.length - 1; i >= 0; i--) {
-          if (!keepIds.includes(STYLES[i].id)) {
-            STYLES.splice(i, 1);
-          }
+          if (!keepIds.includes(STYLES[i].id)) STYLES.splice(i, 1);
         }
 
-        // Add Paper Collage Pro (Normal Style)
-        if (!STYLES.some(s => s.id === 'paper-collage')) {
-          STYLES.push({
-            id: 'paper-collage',
-            name: 'Paper Collage Pro',
-            group: 'normal',
-            mode: 'editorial',
-            bg: '#F5F5F3',
-            text: '#111111',
-            palette: ['#C62828', '#1D4ED8'],
-            font: 'Bebas Neue',
-            anim: 'pop',
-            liveBg: false,
-            isPro: false,
-            tag: 'Paper · Red/Blue Hero · Pop'
-          });
-        }
+        window.AX_ADD_STYLE({
+          id: 'paper-collage',
+          name: 'Paper Collage Pro',
+          group: 'normal',
+          bg: '#F5F5F3',
+          text: '#111111',
+          palette: ['#C62828', '#1D4ED8'],
+          font: 'Bebas Neue',
+          anim: 'pop',
+          isPro: false,
+          tag: 'Paper · Red/Blue Hero · Pop'
+        });
 
-        // Add Paper Collage Pro + Stickers (Sticker Style)
-        if (!STYLES.some(s => s.id === 'sticker-paper-collage')) {
-          STYLES.push({
-            id: 'sticker-paper-collage',
-            name: 'Paper Collage Pro + Stickers',
-            group: 'sticker',
-            mode: 'editorial',
-            bg: '#F5F5F3',
-            text: '#111111',
-            palette: ['#C62828', '#1D4ED8'],
-            font: 'Bebas Neue',
-            anim: 'pop',
-            liveBg: false,
-            isPro: true,
-            tag: 'Paper · Red/Blue · Stickers'
-          });
-        }
+        window.AX_ADD_STYLE({
+          id: 'sticker-paper-collage',
+          name: 'Paper Collage Pro + Stickers',
+          group: 'sticker',
+          bg: '#F5F5F3',
+          text: '#111111',
+          palette: ['#C62828', '#1D4ED8'],
+          font: 'Bebas Neue',
+          anim: 'pop',
+          isPro: true,
+          tag: 'Paper · Red/Blue · Stickers'
+        });
 
-        // Re-render style cards immediately so new styles show up cleanly
         if (typeof renderStyleGrid === 'function') renderStyleGrid();
         else if (typeof switchStyleGroup === 'function') switchStyleGroup('normal');
       }
     } catch (e) {}
   }
 
-  // Subtle paper vignette overlay on canvas when Paper Collage Pro is active
+  // --- ZERO-LAG RENDER GUARD (Cached Vignette + Try/Catch) ---
+  let cachedW = 0, cachedH = 0, cachedGrad = null;
   if (typeof renderFrame === 'function') {
     const _origRenderFrame = renderFrame;
     renderFrame = function(rawTime, isExporting) {
-      const res = _origRenderFrame.apply(this, arguments);
+      let res;
+      try {
+        res = _origRenderFrame.apply(this, arguments);
+      } catch (err) {
+        return; // Never freeze playback loop on frame error
+      }
       try {
         if (typeof state !== 'undefined' && (state.selectedStyleId === 'paper-collage' || state.selectedStyleId === 'sticker-paper-collage')) {
           const cvs = document.querySelector('canvas');
-          if (cvs) {
+          if (cvs && cvs.width > 0 && cvs.height > 0) {
             const ctx = cvs.getContext('2d');
-            const w = cvs.width, h = cvs.height;
-            const grad = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.32, w / 2, h / 2, Math.max(w, h) * 0.72);
-            grad.addColorStop(0, 'rgba(0,0,0,0)');
-            grad.addColorStop(1, 'rgba(0,0,0,0.08)');
-            ctx.save();
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
-            ctx.restore();
+            if (cvs.width !== cachedW || cvs.height !== cachedH || !cachedGrad) {
+              cachedW = cvs.width;
+              cachedH = cvs.height;
+              cachedGrad = ctx.createRadialGradient(
+                cachedW / 2, cachedH / 2, Math.min(cachedW, cachedH) * 0.35,
+                cachedW / 2, cachedH / 2, Math.max(cachedW, cachedH) * 0.75
+              );
+              cachedGrad.addColorStop(0, 'rgba(0,0,0,0)');
+              cachedGrad.addColorStop(1, 'rgba(0,0,0,0.07)');
+            }
+            ctx.fillStyle = cachedGrad;
+            ctx.fillRect(0, 0, cachedW, cachedH);
           }
         }
       } catch (e) {}
