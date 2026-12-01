@@ -1,17 +1,23 @@
 (function(){
   const origFetch = window.fetch;
 
-  // Helper: Fetch with 20s timeout so processing never hangs forever
-  function fetchWithTimeout(url, opts, ms = 20000) {
+  function fetchWithTimeout(url, opts, ms = 25000) {
     const ctrl = new AbortController();
     const id = setTimeout(() => ctrl.abort(), ms);
     const merged = Object.assign({}, opts || {}, { signal: ctrl.signal });
     return origFetch.call(window, url, merged).finally(() => clearTimeout(id));
   }
 
-  // --- TASK 1: Hindi / Marathi / English Captions (with timeout protection) ---
-  async function translateWithGroq(text, targetLang, authHeader) {
+  // --- 1. AI Language & Hinglish Spelling Fix (Hindi / Marathi / Hinglish) ---
+  async function polishWithGroq(text, mode, authHeader) {
     try {
+      let prompt = '';
+      if (mode === 'hinglish') {
+        prompt = `Fix all spelling and transcription errors in this Hinglish text. Keep Hindi words in natural Roman Hinglish (e.g. "swagat", "mein", "pasand", "judein") and spell ALL English words accurately (e.g. "cinematic", "visuals", "next level", "typography", "creativity", "editing", "Instagram"). Remove any weird punctuation like semicolons (;) inside words. Return ONLY the corrected text, nothing else:\n\n${text}`;
+      } else {
+        const targetName = mode === 'marathi' ? 'Marathi (मराठी)' : 'Hindi (हिन्दी)';
+        prompt = `Translate/convert the following text into pure natural ${targetName} Devanagari script. Return ONLY the translated text, nothing else:\n\n${text}`;
+      }
       const res = await fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -21,10 +27,7 @@
         body: JSON.stringify({
           model: 'llama-3.1-8b-instant',
           temperature: 0.1,
-          messages: [{
-            role: 'user',
-            content: `Translate the following text into pure natural ${targetLang} Devanagari script. Return ONLY the translated text, nothing else:\n\n${text}`
-          }]
+          messages: [{ role: 'user', content: prompt }]
         })
       }, 15000);
       if (!res.ok) return null;
@@ -76,24 +79,23 @@
           opts.body.set('prompt', 'नमस्कार मित्रांनो, आज आपण या व्हिडिओबद्दल बोलणार आहोत.');
         } else if (langVal === 'hinglish') {
           opts.body.set('language', 'hi');
-          opts.body.set('prompt', 'Hey guys, kya tum bhi apni video ko professional look dena chahte ho?');
+          opts.body.set('prompt', 'Swagat hai dosto! Yahan aapko milenge cinematic visuals, next level typography, creativity aur Instagram editing.');
         }
 
         const res = await fetchWithTimeout(urlStr, opts, 25000);
-        if (!res.ok || !authHeader || (langVal !== 'marathi' && langVal !== 'hindi')) {
+        if (!res.ok || !authHeader || !['hinglish', 'hindi', 'marathi'].includes(langVal)) {
           return res;
         }
 
         try {
           const clone = res.clone();
           const data = await clone.json();
-          const targetName = langVal === 'marathi' ? 'Marathi (मराठी)' : 'Hindi (हिन्दी)';
           if (data && data.text) {
-            const translated = await translateWithGroq(data.text, targetName, authHeader);
-            if (translated) {
-              data.text = translated;
+            const polished = await polishWithGroq(data.text, langVal, authHeader);
+            if (polished) {
+              data.text = polished;
               if (Array.isArray(data.words) && data.words.length > 0) {
-                const newWords = translated.split(/\s+/).filter(Boolean);
+                const newWords = polished.split(/\s+/).filter(Boolean);
                 const startT = data.words[0].start || 0;
                 const endT = data.words[data.words.length - 1].end || (startT + 5);
                 const step = (endT - startT) / Math.max(1, newWords.length);
@@ -104,7 +106,7 @@
                 }));
               }
               if (Array.isArray(data.segments) && data.segments.length > 0) {
-                data.segments[0].text = translated;
+                data.segments[0].text = polished;
                 data.segments = [data.segments[0]];
               }
               return new Response(JSON.stringify(data), {
@@ -125,6 +127,8 @@
           rule = 'STRICT LANGUAGE RULE: Translate and write EVERY spoken word strictly in pure Marathi Devanagari script (मराठी). NEVER output Hindi or English letters. ';
         } else if (langVal === 'english') {
           rule = 'STRICT LANGUAGE RULE: Translate and write EVERY spoken word strictly in clean natural English. ';
+        } else if (langVal === 'hinglish') {
+          rule = 'STRICT LANGUAGE RULE: Write natural Roman Hinglish with accurate English spelling (cinematic, visuals, typography, creativity, Instagram). Never put semicolons inside words. ';
         }
         if (rule && !opts.body.includes('STRICT LANGUAGE RULE')) {
           opts.body = opts.body.replace(/"text"\s*:\s*"/, '"text":"' + rule);
@@ -135,7 +139,19 @@
     return origFetch.call(this, url, opts);
   };
 
-  // --- SAFE UNIVERSAL STYLE REGISTER (prevents future styles from ever freezing) ---
+  // --- 2. Clean White SVG Play/Pause Icon (Removes Yellow ⏸️ Emoji) ---
+  const PLAY_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" style="display:block;margin:auto;padding-left:2px;"><path d="M8 5v14l11-7z"/></svg>';
+  const PAUSE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" style="display:block;margin:auto;"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+
+  function fixPlayPauseIcons() {
+    document.querySelectorAll('button').forEach(btn => {
+      const t = (btn.textContent || '').trim();
+      if (t === '⏸️' || t === '⏸') btn.innerHTML = PAUSE_SVG;
+      else if (t === '▶️' || t === '▶') btn.innerHTML = PLAY_SVG;
+    });
+  }
+
+  // --- 3. Safe Styles & Sharp Paper Collage Rendering (No Blurry Glow) ---
   window.AX_ADD_STYLE = function(cfg) {
     if (typeof STYLES === 'undefined' || !Array.isArray(STYLES)) return;
     if (STYLES.some(s => s.id === cfg.id)) return;
@@ -159,7 +175,6 @@
         for (let i = STYLES.length - 1; i >= 0; i--) {
           if (!keepIds.includes(STYLES[i].id)) STYLES.splice(i, 1);
         }
-
         window.AX_ADD_STYLE({
           id: 'paper-collage',
           name: 'Paper Collage Pro',
@@ -172,7 +187,6 @@
           isPro: false,
           tag: 'Paper · Red/Blue Hero · Pop'
         });
-
         window.AX_ADD_STYLE({
           id: 'sticker-paper-collage',
           name: 'Paper Collage Pro + Stickers',
@@ -185,26 +199,29 @@
           isPro: true,
           tag: 'Paper · Red/Blue · Stickers'
         });
-
         if (typeof renderStyleGrid === 'function') renderStyleGrid();
         else if (typeof switchStyleGroup === 'function') switchStyleGroup('normal');
       }
     } catch (e) {}
   }
 
-  // --- ZERO-LAG RENDER GUARD (Cached Vignette + Try/Catch) ---
   let cachedW = 0, cachedH = 0, cachedGrad = null;
   if (typeof renderFrame === 'function') {
     const _origRenderFrame = renderFrame;
     renderFrame = function(rawTime, isExporting) {
       let res;
+      const isPaper = typeof state !== 'undefined' && (state.selectedStyleId === 'paper-collage' || state.selectedStyleId === 'sticker-paper-collage');
+      const prevShadow = isPaper ? state.shadowEnabled : null;
+      if (isPaper) state.shadowEnabled = false; // Crisp print ink look, no blurry glow
       try {
         res = _origRenderFrame.apply(this, arguments);
       } catch (err) {
-        return; // Never freeze playback loop on frame error
+        if (isPaper) state.shadowEnabled = prevShadow;
+        return;
       }
-      try {
-        if (typeof state !== 'undefined' && (state.selectedStyleId === 'paper-collage' || state.selectedStyleId === 'sticker-paper-collage')) {
+      if (isPaper) {
+        state.shadowEnabled = prevShadow;
+        try {
           const cvs = document.querySelector('canvas');
           if (cvs && cvs.width > 0 && cvs.height > 0) {
             const ctx = cvs.getContext('2d');
@@ -221,13 +238,20 @@
             ctx.fillStyle = cachedGrad;
             ctx.fillRect(0, 0, cachedW, cachedH);
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
       return res;
     };
   }
 
-  setupStyles();
-  document.addEventListener('DOMContentLoaded', setupStyles);
-  window.addEventListener('load', setupStyles);
+  const iconObs = new MutationObserver(fixPlayPauseIcons);
+  function initAll() {
+    setupStyles();
+    fixPlayPauseIcons();
+    if (document.body) iconObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
+  else initAll();
+  window.addEventListener('load', initAll);
 })();
