@@ -1,0 +1,3051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AX EDIT — Cyber Purple Liquid Glass Studio</title>
+  <style>
+    :root {
+      --bg-base: #0B0720;
+      --glass-bg: rgba(37, 19, 77, 0.42);
+      --glass-card: linear-gradient(145deg, rgba(157, 113, 232, 0.22) 0%, rgba(37, 19, 77, 0.45) 58%, rgba(106, 47, 200, 0.18) 100%);
+      --glass-border: rgba(209, 184, 255, 0.24);
+      --glass-border-active: rgba(209, 184, 255, 0.85);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+      --text-main: #F2E9FF;
+      --text-muted: rgba(209, 184, 255, 0.68);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= LIQUID AMBIENT BACKGROUND ================= */
+    .liquid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      background: radial-gradient(circle at 50% -10%, #25134D 0%, #0B0720 62%, #060312 100%);
+    }
+    .orb { position: absolute; border-radius: 50%; filter: blur(75px); opacity: 0.42; will-change: transform; }
+    .orb-1 {
+      width: 310px; height: 310px; top: -90px; left: -60px;
+      background: radial-gradient(circle, #6A2FC8, transparent 70%);
+      animation: floatOrb1 14s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 280px; height: 280px; top: 28%; right: -90px;
+      background: radial-gradient(circle, #9D71E8, transparent 70%);
+      animation: floatOrb2 18s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 260px; height: 260px; bottom: -80px; left: 15%;
+      background: radial-gradient(circle, #25134D, transparent 70%);
+      opacity: 0.28; animation: floatOrb1 16s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes floatOrb1 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(35px, 28px) scale(1.12); } }
+    @keyframes floatOrb2 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-30px, -25px) scale(1.15); } }
+
+    .screen {
+      display: none; position: relative; z-index: 1;
+      max-width: 480px; margin: 0 auto; min-height: 100vh;
+      flex-direction: column;
+    }
+    .screen.active { display: flex; animation: screenIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .icon-circle-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      display: flex; align-items: center; justify-content: center;
+      color: #f3e8ff; cursor: pointer; transition: transform 0.14s ease;
+    }
+    .icon-circle-btn:active { transform: scale(0.91); background: rgba(255, 255, 255, 0.16); }
+
+    .sub-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(11, 7, 32, 0.72);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .sub-header-left { display: flex; align-items: center; gap: 10px; }
+    .sub-header-right { display: flex; align-items: center; gap: 8px; }
+    .back-btn {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #f8fafc; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer;
+    }
+    .back-btn:active { transform: scale(0.92); }
+    .sub-title { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+
+    .credit-pill {
+      display: flex; align-items: center; gap: 5px;
+      padding: 7px 12px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.08));
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(253, 224, 71, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      color: #fef08a; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* ================= 3-DOT LIQUID GLASS DROPDOWN ================= */
+    .dropdown-backdrop { position: fixed; inset: 0; z-index: 80; display: none; }
+    .dropdown-backdrop.active { display: block; }
+    .dropdown-popover {
+      position: fixed; top: 62px; right: 16px; width: 254px;
+      background: rgba(20, 12, 48, 0.88);
+      backdrop-filter: blur(28px) saturate(200%); -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 22px 50px rgba(0, 0, 0, 0.78);
+      border-radius: 20px; overflow: hidden; transform-origin: top right;
+      animation: dropPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes dropPop { from { opacity: 0; transform: scale(0.9) translateY(-6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .dd-item {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      padding: 15px 16px; background: transparent; border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f8fafc; font-family: inherit; font-size: 0.9rem; font-weight: 600;
+      text-align: left; cursor: pointer;
+    }
+    .dd-item:last-child { border-bottom: none; }
+    .dd-item:active { background: rgba(255, 255, 255, 0.1); }
+    .dd-icon { font-size: 1.15rem; width: 24px; text-align: center; }
+    .dd-badge {
+      margin-left: auto; font-size: 0.72rem; font-weight: 800;
+      color: #fef08a; background: rgba(251, 191, 36, 0.2); padding: 2px 8px; border-radius: 99px;
+    }
+
+    /* ================= HOME SCREEN ================= */
+    #homeScreen { padding: 16px 16px 36px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .brand-header { text-align: center; margin-bottom: 26px; }
+    .brand-title { font-size: 2.85rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 8px; }
+    .brand-accent {
+      background: linear-gradient(135deg, #F2E9FF 0%, #D1B8FF 48%, #9D71E8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.45));
+    }
+    .brand-tagline {
+      display: inline-block; font-size: 0.76rem; font-weight: 600; color: rgba(241, 245, 249, 0.78);
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 13px; border-radius: 999px; backdrop-filter: blur(14px);
+    }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .feature-card {
+      position: relative; background: var(--glass-card);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 30px rgba(0, 0, 0, 0.42);
+      border-radius: 24px; padding: 16px; min-height: 174px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .feature-card:active { transform: scale(0.96); border-color: var(--glass-border-active); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .icon-box {
+      width: 46px; height: 46px; border-radius: 15px;
+      background: linear-gradient(135deg, rgba(106, 47, 200, 0.42), rgba(157, 113, 232, 0.24));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      display: flex; align-items: center; justify-content: center; color: #f5f3ff;
+    }
+    .badge-new {
+      font-size: 0.62rem; font-weight: 800; color: #090612;
+      background: linear-gradient(135deg, #9D71E8, #D1B8FF); padding: 4px 8px; border-radius: 8px;
+    }
+    .badge-tools {
+      font-size: 0.68rem; font-weight: 600; color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 9px; border-radius: 8px;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 5px; letter-spacing: -0.01em; }
+    .card-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.38; }
+
+    /* ================= AUDIO PICK SCREEN ================= */
+    .kinetic-body { padding: 18px 16px 115px; display: flex; flex-direction: column; gap: 15px; }
+    .hero-heading h2 { font-size: 1.46rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; }
+    .hero-heading p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .audio-dropzone {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(168, 85, 247, 0.08) 55%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1.5px dashed rgba(255, 255, 255, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 36px rgba(0, 0, 0, 0.45);
+      border-radius: 24px; padding: 28px 18px; text-align: center; cursor: pointer;
+    }
+    .audio-dropzone:active { transform: scale(0.985); }
+    .audio-dropzone.has-file {
+      border-style: solid; border-color: rgba(216, 180, 254, 0.7);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 28px rgba(168, 85, 247, 0.22);
+    }
+    .drop-icon-circle {
+      width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(232, 121, 249, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      display: flex; align-items: center; justify-content: center; color: #f8fafc;
+    }
+    .drop-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 5px; word-break: break-word; }
+    .drop-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .import-prog-wrap { display: none; margin-top: 14px; }
+    .import-prog-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+    .import-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6A2FC8, #D1B8FF); transition: width 0.1s linear; }
+
+    .select-wrapper {
+      background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      border-radius: 16px; display: flex; align-items: center; padding: 0 14px;
+    }
+    .lang-select {
+      width: 100%; background: transparent; border: none; color: #fff;
+      font-family: inherit; font-size: 0.88rem; font-weight: 600; padding: 14px 8px; outline: none;
+    }
+    .lang-select option { background: #101222; color: #fff; }
+
+    .status-card {
+      background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border-radius: 18px; padding: 14px; font-size: 0.8rem; color: #e2e8f0; line-height: 1.45;
+    }
+    .status-card.warn { background: rgba(251, 191, 36, 0.1); border-color: rgba(253, 224, 71, 0.42); color: #fef9c3; }
+    .status-card.ok { background: rgba(34, 197, 94, 0.1); border-color: rgba(74, 222, 128, 0.4); color: #dcfce7; }
+
+    .pack-action-btn {
+      margin-top: 10px; width: 100%; padding: 11px 12px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #6A2FC8, #9D71E8); color: #06070d;
+      font-family: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .pack-action-btn.gold { background: linear-gradient(135deg, #f59e0b, #fde047); color: #111; }
+    .mini-progress-track {
+      display: none; width: 100%; height: 6px; background: rgba(255,255,255,0.12);
+      border-radius: 99px; overflow: hidden; margin-top: 8px;
+    }
+    .mini-progress-fill { height: 100%; width: 0%; background: #9D71E8; transition: width 0.12s linear; }
+
+    .mode-pills { display: flex; gap: 10px; margin-top: 8px; }
+    .mode-pill {
+      position: relative; flex: 1; padding: 13px 10px; border-radius: 18px; font-family: inherit;
+      cursor: pointer; background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      color: #e2e8f0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .mode-pill .mp-title { font-size: 0.82rem; font-weight: 800; }
+    .mode-pill .mp-sub { font-size: 0.65rem; font-weight: 700; opacity: 0.82; }
+    .mode-pill.active {
+      background: linear-gradient(135deg, #6A2FC8, #9D71E8);
+      border-color: rgba(255, 255, 255, 0.45); color: #05060b;
+    }
+    .mode-pill.pro-online .mp-sub { color: #fde047; }
+    .mode-pill.pro-online.active .mp-sub { color: #0f172a; }
+
+    .bottom-cta-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; padding: 12px 16px 20px;
+      background: linear-gradient(to top, rgba(11, 7, 32, 0.98) 68%, rgba(11, 7, 32, 0)); z-index: 25;
+    }
+    .cta-btn {
+      width: 100%; padding: 15px; border-radius: 18px; font-family: inherit; font-size: 0.94rem; font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(18px);
+      color: #94a3b8; cursor: pointer; transition: transform 0.14s ease;
+    }
+    .cta-btn:active { transform: scale(0.98); }
+    .cta-btn.ready {
+      background: linear-gradient(135deg, #6A2FC8 0%, #9D71E8 55%, #D1B8FF 100%);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 28px rgba(139, 92, 246, 0.4);
+      color: #05060b;
+    }
+    .cta-btn.gold-ready {
+      background: linear-gradient(135deg, #f59e0b 0%, #fde047 100%);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 28px rgba(245, 158, 11, 0.38);
+      color: #0a0a0a;
+    }
+
+    /* ================= STYLE GALLERY (STRICTLY 2 TABS: NORMAL + STICKER) ================= */
+    .gallery-body { padding: 14px 16px 150px; display: flex; flex-direction: column; gap: 14px; }
+
+    .style-mode-switcher {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px; padding: 6px;
+    }
+    .sm-btn {
+      padding: 12px 10px; border-radius: 15px; border: 1px solid transparent;
+      background: transparent; color: #cbd5e1; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sm-btn .sm-icon { font-size: 1.15rem; }
+    .sm-btn .sm-label { font-size: 0.82rem; font-weight: 800; line-height: 1.1; }
+    .sm-btn .sm-tag { font-size: 0.62rem; font-weight: 700; opacity: 0.8; }
+    .sm-btn.active {
+      background: linear-gradient(135deg, #6A2FC8, #9D71E8);
+      color: #05060b; box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .sm-btn.sticker-tab .sm-tag { color: #fde047; opacity: 1; }
+    .sm-btn.sticker-tab.active { background: linear-gradient(135deg, #f59e0b, #fde047); color: #09090b; }
+    .sm-btn.sticker-tab.active .sm-tag { color: #451a03; }
+
+    .sticker-lock-banner {
+      display: none; border-radius: 18px; padding: 13px 14px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .sticker-lock-banner.visible { display: flex; }
+
+    .styles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .style-card {
+      position: relative; background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.14); border-radius: 20px;
+      overflow: hidden; cursor: pointer;
+    }
+    .style-card.selected { border-color: #c084fc; box-shadow: 0 0 22px rgba(168, 85, 247, 0.42); }
+    .style-card.pro-selected { border-color: #fde047; box-shadow: 0 0 22px rgba(251, 191, 36, 0.38); }
+    .style-check {
+      display: none; position: absolute; top: 8px; right: 8px; z-index: 2;
+      background: linear-gradient(135deg, #9D71E8, #D1B8FF); color: #05060b;
+      font-size: 0.68rem; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+    }
+    .style-card.selected .style-check, .style-card.pro-selected .style-check { display: block; }
+    .style-card.pro-selected .style-check { background: linear-gradient(135deg, #f59e0b, #fde047); }
+    .style-preview {
+      height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px; text-align: center; position: relative;
+    }
+    .style-meta { padding: 10px 12px; background: rgba(11, 7, 32, 0.72); border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .style-name { font-size: 0.84rem; font-weight: 700; }
+    .style-tag { font-size: 0.68rem; color: var(--text-muted); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 14px; border-radius: 15px; margin-bottom: 10px;
+    }
+    .switch { position: relative; width: 42px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: rgba(255,255,255,0.16); border-radius: 999px; transition: 0.2s; cursor: pointer; }
+    .slider::before {
+      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    input:checked + .slider { background: linear-gradient(135deg, #6A2FC8, #9D71E8); }
+    input:checked + .slider::before { transform: translateX(18px); }
+
+    /* ================= PROCESSING SCREEN ================= */
+    #processingScreen { align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .ring-wrap { position: relative; width: 158px; height: 158px; margin-bottom: 20px; }
+    .ring-wrap svg { transform: rotate(-90deg); filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.55)); }
+    .ring-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+    .eq-bars { display: flex; align-items: flex-end; gap: 4px; height: 24px; }
+    .eq-bar { width: 4px; border-radius: 99px; background: linear-gradient(to top, #6A2FC8, #D1B8FF); animation: eqBounce 0.85s ease-in-out infinite alternate; }
+    .eq-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+    .eq-bar:nth-child(2) { height: 22px; animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { height: 14px; animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { height: 24px; animation-delay: 0.45s; }
+    .eq-bar:nth-child(5) { height: 12px; animation-delay: 0.2s; }
+    @keyframes eqBounce { 0% { transform: scaleY(0.35); opacity: 0.65; } 100% { transform: scaleY(1); opacity: 1; } }
+    .ring-percent { font-size: 1.55rem; font-weight: 900; color: #f8fafc; font-variant-numeric: tabular-nums; }
+
+    .proc-checklist {
+      width: 100%; max-width: 320px; margin-top: 20px; text-align: left;
+      background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .chk-row { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: #64748b; transition: color 0.2s; }
+    .chk-row.active { color: #f8fafc; font-weight: 700; }
+    .chk-row.done { color: #4ade80; font-weight: 600; }
+    .chk-icon { width: 18px; text-align: center; font-size: 0.85rem; }
+
+    /* ================= MAIN EDITOR (ZERO-CLIPPING) ================= */
+    #editorScreen { height: 100dvh; height: 100vh; overflow: hidden; }
+    .export-btn {
+      padding: 8px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.4);
+      font-family: inherit; font-weight: 800; font-size: 0.8rem;
+      background: linear-gradient(135deg, #6A2FC8, #9D71E8); color: #05060b;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); cursor: pointer;
+    }
+    .canvas-stage {
+      flex: 1; min-height: 0; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(2, 3, 7, 0.72); padding: 10px; position: relative; overflow: hidden;
+    }
+    .canvas-wrapper { position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #previewCanvas {
+      display: block; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65); background: #000;
+    }
+
+    .wm-overlay-pill {
+      position: absolute; top: 8px; left: 8px; z-index: 12;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 5px 4px 9px; border-radius: 999px;
+      background: rgba(10, 12, 22, 0.62); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.95); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.06em;
+    }
+    .wm-overlay-pill.hidden { display: none; }
+    .wm-close-btn {
+      width: 18px; height: 18px; border-radius: 50%; border: none;
+      background: rgba(239, 68, 68, 0.95); color: #fff; font-size: 0.68rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .export-hud {
+      display: none; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: 86%; max-width: 340px;
+      background: rgba(14, 16, 30, 0.9); backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 16px; padding: 11px 14px; z-index: 15;
+    }
+    .export-hud.active { display: block; }
+
+    .playback-bar {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px; flex-shrink: 0;
+      background: rgba(18, 11, 44, 0.84); backdrop-filter: blur(22px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .play-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4);
+      background: linear-gradient(135deg, #6A2FC8, #9D71E8); color: #05060b;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    }
+    .timeline-range { flex: 1; accent-color: #9D71E8; }
+    .time-label { font-size: 0.72rem; color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+
+    .editor-panel {
+      height: 286px; flex-shrink: 0;
+      background: rgba(15, 9, 38, 0.88);
+      backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex; flex-direction: column;
+    }
+    .panel-content { flex: 1; overflow-y: auto; padding: 11px 14px; }
+    .editor-tabs {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      background: rgba(11, 7, 32, 0.92); border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 4px 10px;
+    }
+    .ed-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: none; border: none; color: #64748b; font-family: inherit;
+      font-size: 0.64rem; font-weight: 600; cursor: pointer;
+    }
+    .ed-tab.active { color: #e9d5ff; }
+
+    /* ================= SCENE-WISE EDITOR ================= */
+    .scene-list { display: flex; flex-direction: column; gap: 8px; max-height: 106px; overflow-y: auto; margin-bottom: 9px; padding-right: 2px; }
+    .scene-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 14px; padding: 8px 10px; }
+    .scene-card.active-scene { background: rgba(168, 85, 247, 0.14); border-color: rgba(216, 180, 254, 0.5); }
+    .scene-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.66rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .scene-words-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .scene-word-btn {
+      padding: 5px 10px; border-radius: 9px; font-family: inherit; font-size: 0.78rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc; cursor: pointer;
+    }
+    .scene-word-btn.selected { background: linear-gradient(135deg, #9D71E8, #D1B8FF); border-color: transparent; color: #05060b; }
+
+    .word-inspector { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 9px; }
+    .ctrl-row { display: flex; gap: 7px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .ctrl-row:last-child { margin-bottom: 0; }
+    .mini-input {
+      flex: 1; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px; padding: 8px 11px; color: #fff; font-family: inherit;
+      font-size: 0.84rem; font-weight: 600; outline: none; user-select: text;
+    }
+    .pill-btn {
+      padding: 7px 11px; border-radius: 10px; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16); color: #e2e8f0; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn.active { background: linear-gradient(135deg, #9D71E8, #D1B8FF); color: #05060b; border-color: transparent; font-weight: 800; }
+    .pill-btn.gold-btn { background: linear-gradient(135deg, #f59e0b, #fde047); color: #111; border-color: transparent; font-weight: 800; }
+    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .swatch { width: 25px; height: 25px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.24); cursor: pointer; }
+    .swatch.active { border-color: #fff; transform: scale(1.16); box-shadow: 0 0 10px rgba(255,255,255,0.55); }
+
+    /* ================= LIQUID GLASS MODALS ================= */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 4, 10, 0.76);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 90;
+    }
+    .modal-overlay.active { display: flex; animation: screenIn 0.16s ease-out; }
+    .floating-card {
+      width: 100%; max-width: 400px;
+      background: linear-gradient(160deg, rgba(37, 19, 77, 0.92) 0%, rgba(11, 7, 32, 0.97) 100%);
+      backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 26px; padding: 20px 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 24px 60px rgba(0, 0, 0, 0.85);
+      max-height: 88vh; overflow-y: auto;
+    }
+    .card-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-title { font-size: 1.12rem; font-weight: 800; color: #f8fafc; }
+    .close-x-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #e2e8f0; font-size: 0.9rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-box { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .get-key-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(106, 47, 200, 0.28); border: 1px solid rgba(209, 184, 255, 0.45);
+      color: #f3e8ff; font-size: 0.74rem; font-weight: 700; padding: 6px 11px;
+      border-radius: 9px; text-decoration: none; margin-bottom: 10px;
+    }
+    .api-input {
+      width: 100%; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px; padding: 11px 13px; color: #fff; font-family: inherit;
+      font-size: 0.88rem; outline: none; margin-bottom: 10px; user-select: text;
+    }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, #6A2FC8, #9D71E8); border: none; border-radius: 13px; padding: 12px; color: #05060b; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .btn-gold { width: 100%; background: linear-gradient(135deg, #f59e0b, #fde047); border: none; border-radius: 13px; padding: 12px; color: #111; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+    .btn-danger { width: 100%; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.48); border-radius: 13px; padding: 11px; color: #fecaca; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .generated-code-box { display: none; margin-top: 10px; padding: 10px; border-radius: 11px; background: rgba(0, 0, 0, 0.45); border: 1px dashed #fbbf24; text-align: center; }
+
+    #exportedVideoPreview { width: 100%; max-height: 260px; border-radius: 14px; background: #000; border: 1px solid rgba(255, 255, 255, 0.22); margin-bottom: 12px; }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: rgba(37, 19, 77, 0.92); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #f8fafc; padding: 9px 17px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 200; white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  
+    /* ================= V10 LIQUID GLASS UI POLISH (ON V9 UX) ================= */
+    .icon-circle-btn {
+      background: linear-gradient(145deg, rgba(157, 113, 232, 0.22), rgba(37, 19, 77, 0.55));
+      backdrop-filter: blur(22px) saturate(190%); -webkit-backdrop-filter: blur(22px) saturate(190%);
+      border: 1px solid rgba(209, 184, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 20px rgba(4, 2, 16, 0.55);
+    }
+
+    .credit-pill {
+      padding: 4px 12px 4px 5px;
+      background: rgba(11, 7, 32, 0.52);
+      border: 1px solid rgba(209, 184, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px rgba(4, 2, 16, 0.5);
+      color: #F2E9FF;
+    }
+    .credit-pill .cp-pill-badge {
+      background: linear-gradient(135deg, #6A2FC8 0%, #9D71E8 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 14px rgba(106, 47, 200, 0.55);
+      color: #FFFFFF; padding: 4px 10px; border-radius: 999px; font-weight: 800;
+    }
+
+    .brand-title {
+      font-size: 2.9rem; letter-spacing: 0.02em;
+      text-shadow: 0 0 26px rgba(157, 113, 232, 0.55);
+    }
+    .brand-title .ax-bold { font-weight: 900; color: #FFFFFF; }
+    .brand-title .edit-light { font-weight: 400; color: #D1B8FF; margin-left: 4px; }
+    .brand-tagline {
+      background: rgba(11, 7, 32, 0.48);
+      border: 1px solid rgba(209, 184, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #D1B8FF;
+    }
+
+    /* Glossy v10 Liquid Glass Cards with Diagonal Reflection Sheen */
+    .feature-card {
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(157, 113, 232, 0.20) 0%, rgba(37, 19, 77, 0.52) 54%, rgba(11, 7, 32, 0.72) 100%);
+      backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(209, 184, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px rgba(4, 2, 16, 0.68);
+      border-radius: 26px;
+    }
+    .feature-card::before, .audio-dropzone::before, .floating-card::before {
+      content: ""; position: absolute; top: -45%; right: -22%; width: 72%; height: 155%;
+      background: linear-gradient(135deg, rgba(242, 233, 255, 0.14) 0%, rgba(242, 233, 255, 0.02) 55%, transparent 100%);
+      transform: rotate(24deg); pointer-events: none;
+    }
+    .feature-card > *, .audio-dropzone > * { position: relative; z-index: 1; }
+    .feature-card:active {
+      transform: scale(0.96);
+      border-color: rgba(242, 233, 255, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 26px rgba(157, 113, 232, 0.45);
+    }
+
+    .icon-box {
+      background: linear-gradient(135deg, #6A2FC8 0%, #9D71E8 100%);
+      border: 1px solid rgba(242, 233, 255, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 8px 20px rgba(106, 47, 200, 0.48);
+      color: #FFFFFF;
+    }
+    .badge-new {
+      background: linear-gradient(135deg, #F2E9FF 0%, #DFC8FF 100%);
+      color: #0B0720; border-radius: 999px; padding: 4px 10px;
+      box-shadow: 0 4px 12px rgba(157, 113, 232, 0.35);
+    }
+    .badge-tools {
+      background: rgba(11, 7, 32, 0.48);
+      border: 1px solid rgba(209, 184, 255, 0.24);
+      color: #D1B8FF; border-radius: 999px;
+    }
+
+    /* Audio Dropzone & Inputs (v10 Glossy Glass) */
+    .audio-dropzone {
+      position: relative; overflow: hidden;
+      background: linear-gradient(145deg, rgba(157, 113, 232, 0.18) 0%, rgba(37, 19, 77, 0.48) 54%, rgba(11, 7, 32, 0.7) 100%);
+      backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1.5px dashed rgba(209, 184, 255, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 18px 40px rgba(4, 2, 16, 0.65);
+      border-radius: 28px;
+    }
+    .audio-dropzone.has-file {
+      border-style: solid; border-color: rgba(209, 184, 255, 0.8);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 30px rgba(106, 47, 200, 0.42);
+    }
+    .drop-icon-circle {
+      background: linear-gradient(135deg, #6A2FC8 0%, #9D71E8 100%);
+      border: 1.5px solid rgba(242, 233, 255, 0.45);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.42), 0 0 24px rgba(157, 113, 232, 0.65);
+    }
+
+    /* v10 Signature Pill Buttons (Electric Purple + Glowing Lavender) */
+    .cta-btn {
+      border-radius: 999px;
+      background: rgba(37, 19, 77, 0.52);
+      border: 1px solid rgba(209, 184, 255, 0.22);
+      color: rgba(209, 184, 255, 0.72);
+    }
+    .cta-btn.ready {
+      background: linear-gradient(135deg, #6A2FC8 0%, #8244E6 100%);
+      border: 1px solid rgba(209, 184, 255, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 12px 28px rgba(106, 47, 200, 0.55);
+      color: #FFFFFF;
+    }
+    .cta-btn.gold-ready {
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F2E9FF 0%, #DFC8FF 100%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 26px rgba(157, 113, 232, 0.42);
+      color: #0B0720;
+    }
+
+    .mode-pill {
+      border-radius: 22px;
+      background: rgba(11, 7, 32, 0.46);
+      border: 1px solid rgba(209, 184, 255, 0.2);
+    }
+    .mode-pill.active {
+      background: linear-gradient(135deg, #6A2FC8 0%, #9D71E8 100%);
+      border-color: rgba(242, 233, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 22px rgba(106, 47, 200, 0.52);
+      color: #FFFFFF;
+    }
+    .mode-pill.pro-online.active .mp-sub { color: #F2E9FF; }
+
+    .style-mode-switcher {
+      border-radius: 999px; padding: 5px;
+      background: rgba(11, 7, 32, 0.52);
+      border: 1px solid rgba(209, 184, 255, 0.22);
+    }
+    .sm-btn { border-radius: 999px; padding: 11px 10px; }
+    .sm-btn.active {
+      background: linear-gradient(135deg, #6A2FC8 0%, #9D71E8 100%);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 18px rgba(106, 47, 200, 0.52);
+    }
+    .sm-btn.sticker-tab.active {
+      background: linear-gradient(135deg, #F2E9FF 0%, #DFC8FF 100%);
+      color: #0B0720;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px rgba(157, 113, 232, 0.45);
+    }
+    .sm-btn.sticker-tab.active .sm-tag { color: #6A2FC8; }
+
+    .style-card {
+      background: linear-gradient(145deg, rgba(157, 113, 232, 0.14), rgba(37, 19, 77, 0.45));
+      border: 1.5px solid rgba(209, 184, 255, 0.22);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(4, 2, 16, 0.55);
+    }
+    .style-card.selected {
+      border-color: #D1B8FF;
+      box-shadow: 0 0 24px rgba(157, 113, 232, 0.55);
+    }
+
+    .export-btn, .btn-primary {
+      border-radius: 999px;
+      background: linear-gradient(135deg, #6A2FC8 0%, #8244E6 100%);
+      border: 1px solid rgba(209, 184, 255, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 20px rgba(106, 47, 200, 0.48);
+      color: #FFFFFF;
+    }
+    .btn-gold {
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F2E9FF 0%, #DFC8FF 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      color: #0B0720;
+    }
+    .play-btn {
+      background: linear-gradient(135deg, #6A2FC8 0%, #9D71E8 100%);
+      box-shadow: 0 0 18px rgba(157, 113, 232, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #FFFFFF;
+    }
+    .pill-btn { border-radius: 999px; }
+    .pill-btn.active {
+      background: linear-gradient(135deg, #F2E9FF 0%, #DFC8FF 100%);
+      color: #0B0720;
+    }
+    .floating-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(155deg, rgba(46, 24, 96, 0.92) 0%, rgba(11, 7, 32, 0.97) 100%);
+      border: 1px solid rgba(209, 184, 255, 0.3);
+      border-radius: 28px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 26px 65px rgba(0, 0, 0, 0.88);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="liquid-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ================= 3-DOT LIQUID GLASS DROPDOWN ================= -->
+  <div class="dropdown-backdrop" id="threeDotDropdown" onclick="if(event.target===this) closeThreeDotMenu()">
+    <div class="dropdown-popover">
+      <button class="dd-item" onclick="closeThreeDotMenu(); openApiKeysModal();">
+        <span class="dd-icon">🔑</span><span>API Keys</span>
+      </button>
+      <button class="dd-item" onclick="closeThreeDotMenu(); openModal('codeModal');">
+        <span class="dd-icon">✨</span><span>Pro Code</span>
+        <span class="dd-badge" id="ddCredits">0/2</span>
+      </button>
+      <button class="dd-item" onclick="closeThreeDotMenu(); openPacksModal();">
+        <span class="dd-icon">📦</span><span>Installed Packs</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= SCREEN 1: HOME ================= -->
+  <main id="homeScreen" class="screen active">
+    <div class="top-bar">
+      <div class="credit-pill" onclick="openModal('codeModal')">
+        <span class="cp-pill-badge">✨ Pro</span> <span><span id="homeCredits">0</span>/2</span>
+      </div>
+      <button class="icon-circle-btn" onclick="openThreeDotMenu()" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+        </svg>
+      </button>
+    </div>
+
+    <header class="brand-header">
+      <h1 class="brand-title"><span class="ax-bold">AX</span><span class="edit-light">EDIT</span></h1>
+      <p class="brand-tagline">Liquid Glass Studio · AI Director + GIPHY Stickers</p>
+    </header>
+
+    <section class="cards-grid">
+      <article class="feature-card" onclick="goToScreen('kineticScreen')">
+        <div class="card-top">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7V5h12v2"/><path d="M10 5v14"/><path d="M7 19h6"/><path d="M14 12h6"/><path d="M17 12v7"/></svg>
+          </div>
+          <span class="badge-new">PRO</span>
+        </div>
+        <div>
+          <h2 class="card-title">Kinetic Typography</h2>
+          <p class="card-desc">Normal Style & Viral Meme Stickers</p>
+        </div>
+      </article>
+
+      <article class="feature-card" onclick="showToast('Auto Captions — Coming soon')">
+        <div class="card-top">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 10a2 2 0 1 0 0 4"/><path d="M17 10a2 2 0 1 0 0 4"/></svg>
+          </div>
+        </div>
+        <div>
+          <h2 class="card-title">Auto Captions</h2>
+          <p class="card-desc">Word-perfect captions on video</p>
+        </div>
+      </article>
+
+      <article class="feature-card" onclick="showToast('Script to Video — Coming soon')">
+        <div class="card-top">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 8a4 4 0 0 1 0 6"/></svg>
+          </div>
+          <span class="badge-new">NEW</span>
+        </div>
+        <div>
+          <h2 class="card-title">Script to Video</h2>
+          <p class="card-desc">Type it · AI voice · animated text</p>
+        </div>
+      </article>
+
+      <article class="feature-card" onclick="showToast('Text to Voice — Coming soon')">
+        <div class="card-top">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+          </div>
+          <span class="badge-new">NEW</span>
+        </div>
+        <div>
+          <h2 class="card-title">Text to Voice</h2>
+          <p class="card-desc">Type it · AI voice · save MP3</p>
+        </div>
+      </article>
+
+      <article class="feature-card" onclick="showToast('Viral Effects — Coming soon')">
+        <div class="card-top">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
+          </div>
+          <span class="badge-new">NEW</span>
+        </div>
+        <div>
+          <h2 class="card-title">Viral Effects</h2>
+          <p class="card-desc">Newspaper cut · Flight map</p>
+        </div>
+      </article>
+
+      <article class="feature-card" onclick="showToast('Audio Editor — Coming soon')">
+        <div class="card-top">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="8" x2="16" y2="16"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
+          </div>
+          <span class="badge-tools">6 tools</span>
+        </div>
+        <div>
+          <h2 class="card-title">Audio Editor</h2>
+          <p class="card-desc">Trim · merge · convert</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- ================= SCREEN 2: AUDIO PICK ================= -->
+  <section id="kineticScreen" class="screen">
+    <header class="sub-header">
+      <div class="sub-header-left">
+        <button class="back-btn" onclick="goToScreen('homeScreen')">←</button>
+        <span class="sub-title">Kinetic Typography</span>
+      </div>
+      <div class="sub-header-right">
+        <div class="credit-pill" onclick="openModal('codeModal')">✨ <span id="kinCredits">0</span>/2</div>
+        <button class="icon-circle-btn" onclick="openThreeDotMenu()">⋮</button>
+      </div>
+    </header>
+
+    <div class="kinetic-body">
+      <div class="hero-heading">
+        <h2>Pick audio. AX EDIT does the rest.</h2>
+        <p>Gemini Director · GIPHY Transparent Stickers · Brand Logos</p>
+      </div>
+
+      <input type="file" id="audioFileInput" accept="audio/*,.mp3,.wav,.m4a" style="display:none" />
+      <div class="audio-dropzone" id="audioDropzone" onclick="document.getElementById('audioFileInput').click()">
+        <div class="drop-icon-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="drop-title" id="dropTitle">Drop or pick audio file</div>
+        <div class="drop-sub" id="dropSub">MP3 · WAV · M4A</div>
+        <div class="import-prog-wrap" id="importProgWrap">
+          <div style="font-size:0.74rem;color:#e9d5ff;font-weight:700;margin-bottom:6px;" id="importProgText">Extracting audio... 1%</div>
+          <div class="import-prog-bar"><div class="import-prog-fill" id="importProgFill"></div></div>
+        </div>
+      </div>
+
+      <div class="select-wrapper">
+        <span>🌐</span>
+        <select id="languageSelect" class="lang-select" onchange="updateModeStatusUI()">
+          <option value="hinglish">Hinglish (Hindi → Roman)</option>
+          <option value="english">English</option>
+          <option value="hindi">Hindi (हिन्दी)</option>
+          <option value="marathi">Marathi (मराठी)</option>
+        </select>
+      </div>
+
+      <div class="status-card" id="statusCard"></div>
+
+      <div>
+        <div style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Make the words:</div>
+        <div class="mode-pills">
+          <button class="mode-pill active" id="modeOffline" onclick="setTranscribeMode('offline')">
+            <span class="mp-title">On my phone</span>
+            <span class="mp-sub">Fast Offline (~40MB)</span>
+          </button>
+          <button class="mode-pill pro-online" id="modeOnline" onclick="setTranscribeMode('online')">
+            <span class="mp-title">Online with my key</span>
+            <span class="mp-sub">⚡ 99% Hinglish AI</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <button class="cta-btn" id="kineticCtaBtn" onclick="handleAudioContinue()">→ Pick an audio file</button>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 3: STYLE GALLERY (STRICTLY 2 TABS) ================= -->
+  <section id="styleScreen" class="screen">
+    <header class="sub-header">
+      <div class="sub-header-left">
+        <button class="back-btn" onclick="goToScreen('kineticScreen')">←</button>
+        <span class="sub-title">Choose a Style</span>
+      </div>
+      <div class="credit-pill" onclick="openModal('codeModal')">✨ <span id="styleCredits">0</span>/2</div>
+    </header>
+
+    <div class="gallery-body">
+      <!-- Strictly 2 Options Above Templates: Normal Style & Sticker Style -->
+      <div class="style-mode-switcher">
+        <button class="sm-btn active" id="tabNormal" onclick="switchStyleMode('normal')">
+          <span class="sm-icon">✨</span>
+          <span class="sm-label">Normal Style</span>
+          <span class="sm-tag">Free Templates</span>
+        </button>
+        <button class="sm-btn sticker-tab" id="tabSticker" onclick="switchStyleMode('sticker')">
+          <span class="sm-icon">🐱</span>
+          <span class="sm-label">Sticker Style</span>
+          <span class="sm-tag" id="stickerTabTag">🔒 Pro Code</span>
+        </button>
+      </div>
+
+      <!-- Pro Code Status Banner (Sticker Style) -->
+      <div class="sticker-lock-banner" id="stickerLockBanner">
+        <div style="font-size:0.76rem;line-height:1.35;">
+          <div style="font-weight:800;color:#fde047;" id="stickerBannerTitle">🔒 Pro Code Required</div>
+          <div style="color:#e2e8f0;font-size:0.71rem;" id="stickerBannerSub">Real GIPHY meme cutouts + Brand logos + Ambient walking stickers.</div>
+        </div>
+        <button class="pill-btn gold-btn" style="white-space:nowrap;" onclick="openModal('codeModal')">Get Code</button>
+      </div>
+
+      <div class="styles-grid" id="stylesGrid"></div>
+    </div>
+
+    <div class="bottom-cta-bar">
+      <div class="toggle-row" id="ambientToggleRow" style="display:none;">
+        <span style="font-size:0.82rem;font-weight:600;">🐱 Ambient Swing + Walking Cat</span>
+        <label class="switch">
+          <input type="checkbox" id="ambientStickersToggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <button class="cta-btn ready" id="createStyleBtn" onclick="startProcessing()">Create with Editorial Mix</button>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 4: PROCESSING ================= -->
+  <section id="processingScreen" class="screen">
+    <div class="ring-wrap">
+      <svg width="158" height="158">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6A2FC8"/>
+            <stop offset="100%" stop-color="#D1B8FF"/>
+          </linearGradient>
+        </defs>
+        <circle cx="79" cy="79" r="66" stroke="rgba(255,255,255,0.12)" stroke-width="10" fill="none"/>
+        <circle id="progressCircle" cx="79" cy="79" r="66" stroke="url(#ringGrad)" stroke-width="10" fill="none"
+          stroke-dasharray="415" stroke-dashoffset="415" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-inner">
+        <div class="eq-bars">
+          <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+        </div>
+        <div class="ring-percent" id="procPercent">1%</div>
+      </div>
+    </div>
+    <div id="procTitle" style="font-size:1.12rem;font-weight:800;margin-bottom:5px;">Preparing AX EDIT...</div>
+    <div id="procSub" style="font-size:0.8rem;color:var(--text-muted);max-width:300px;min-height:20px;">Initializing engine</div>
+
+    <div class="proc-checklist">
+      <div class="chk-row" id="chk1"><span class="chk-icon">○</span><span>Pro Editorial Fonts</span></div>
+      <div class="chk-row" id="chk2"><span class="chk-icon">○</span><span>Audio Stream Decoded</span></div>
+      <div class="chk-row" id="chk3"><span class="chk-icon">○</span><span>AI Hinglish & Scene Director</span></div>
+      <div class="chk-row" id="chk4"><span class="chk-icon">○</span><span>Loading Transparent Stickers & Logos</span></div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 5: MAIN EDITOR ================= -->
+  <section id="editorScreen" class="screen">
+    <header class="sub-header">
+      <div class="sub-header-left">
+        <button class="back-btn" onclick="exitEditor()">←</button>
+        <span class="sub-title"><span class="brand-accent">AX EDIT</span></span>
+      </div>
+      <div class="sub-header-right">
+        <span id="editorModeBadge" style="font-size:0.66rem;font-weight:800;color:#fde68a;background:rgba(251,191,36,0.18);padding:4px 8px;border-radius:7px;display:none;">STICKER PRO</span>
+        <button class="export-btn" id="exportBtn" onclick="exportVideo()">Export</button>
+      </div>
+    </header>
+
+    <div class="canvas-stage" id="canvasStage">
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="previewCanvas" width="540" height="960"></canvas>
+        <div class="wm-overlay-pill" id="wmOverlayPill">
+          <span>AX EDIT</span>
+          <button class="wm-close-btn" onclick="openModal('watermarkAdModal')" title="Remove Watermark">✕</button>
+        </div>
+      </div>
+
+      <div class="export-hud" id="exportHud">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;margin-bottom:6px;">
+          <span style="color:#f8fafc;">⚡ Rendering Video...</span>
+          <span id="exportPctLabel" style="color:#fde047;">1%</span>
+        </div>
+        <div style="width:100%;height:6px;background:rgba(255,255,255,0.14);border-radius:99px;overflow:hidden;">
+          <div id="exportBarFill" style="height:100%;width:1%;background:linear-gradient(90deg,#6A2FC8,#D1B8FF);transition:width 0.1s linear;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="playback-bar">
+      <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
+      <input type="range" id="timelineSlider" class="timeline-range" min="0" max="10" value="0" step="0.01" oninput="seekVideo(this.value)">
+      <span class="time-label" id="timeLabel">0.0s / 0.0s</span>
+    </div>
+
+    <div class="editor-panel">
+      <div class="panel-content" id="panelContent"></div>
+      <nav class="editor-tabs">
+        <button class="ed-tab active" onclick="switchEditorTab('scenes', this)"><span>🎬</span>Scenes</button>
+        <button class="ed-tab" onclick="switchEditorTab('overlays', this)"><span>🐱</span>Stickers</button>
+        <button class="ed-tab" onclick="switchEditorTab('config', this)"><span>📐</span>Ratio</button>
+        <button class="ed-tab" onclick="switchEditorTab('bg', this)"><span>🎨</span>BG</button>
+        <button class="ed-tab" onclick="switchEditorTab('styles', this)"><span>⚡</span>Styles</button>
+        <button class="ed-tab" onclick="switchEditorTab('sound', this)"><span>🔊</span>Sound</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ================= MODAL: REMOVE WATERMARK ================= -->
+  <div class="modal-overlay" id="watermarkAdModal" onclick="if(event.target===this) closeModal('watermarkAdModal')">
+    <div class="floating-card">
+      <div class="card-modal-header">
+        <h3 class="modal-title">✨ Remove Watermark</h3>
+        <button class="close-x-btn" onclick="closeModal('watermarkAdModal')">✕</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;line-height:1.45;">
+        Ek chhota ad dekh kar is video se <strong>AX EDIT</strong> watermark free me remove karo.
+      </p>
+      <div class="modal-box" style="margin-bottom:0;">
+        <button class="btn-gold" id="wmWatchAdBtn" onclick="watchAdRemoveWatermark()">🎬 Watch Ad to Remove Watermark</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: API KEYS (GEMINI + GIPHY + GROQ) ================= -->
+  <div class="modal-overlay" id="apiKeysModal" onclick="if(event.target===this) closeModal('apiKeysModal')">
+    <div class="floating-card">
+      <div class="card-modal-header">
+        <h3 class="modal-title">🔑 AI & Sticker API Keys</h3>
+        <button class="close-x-btn" onclick="closeModal('apiKeysModal')">✕</button>
+      </div>
+      <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:13px;">Sabhi keys sirf tumhare phone me save hoti hain (100% Free).</p>
+
+      <div class="modal-box">
+        <div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;color:#fde68a;">1. Gemini Flash AI (⭐ Director + 99% Hinglish)</div>
+        <a class="get-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">↗ Get Free Gemini API Key</a>
+        <input type="password" id="geminiKeyInput" class="api-input" placeholder="Paste Gemini Key (AIza...)" />
+      </div>
+
+      <div class="modal-box">
+        <div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;color:#d8b4fe;">2. GIPHY API Key (🐱 Transparent Meme Stickers)</div>
+        <a class="get-key-link" href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">↗ Get Free GIPHY API Key</a>
+        <input type="password" id="giphyKeyInput" class="api-input" placeholder="Paste GIPHY API Key..." />
+      </div>
+
+      <div class="modal-box">
+        <div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;color:#e9d5ff;">3. Groq Whisper AI (Backup · 3s Fast Sync)</div>
+        <a class="get-key-link" href="https://console.groq.com/keys" target="_blank" rel="noopener">↗ Get Free Groq API Key</a>
+        <input type="password" id="groqKeyInput" class="api-input" placeholder="Paste Groq Key (gsk_...)" />
+      </div>
+
+      <button class="btn-primary" onclick="saveApiKeys()">Save All API Keys</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PRO CODE ================= -->
+  <div class="modal-overlay" id="codeModal" onclick="if(event.target===this) closeModal('codeModal')">
+    <div class="floating-card">
+      <div class="card-modal-header">
+        <h3 class="modal-title">✨ Pro Code (Sticker Style)</h3>
+        <button class="close-x-btn" onclick="closeModal('codeModal')">✕</button>
+      </div>
+      <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:13px;">1 Code se <strong>2 Viral Meme Sticker Videos</strong> ban sakte hain.</p>
+      <div class="modal-box">
+        <button class="btn-gold" id="watchAdBtn" onclick="triggerAdForCode()">🎬 Get Code (Watch Ad)</button>
+        <div class="generated-code-box" id="generatedCodeBox">
+          <div style="font-size:0.72rem;color:#9ca3af;margin-bottom:4px;">Tap code to copy:</div>
+          <div id="generatedCodeText" onclick="copyGeneratedCode()" style="font-size:1.15rem;font-weight:900;color:#fde047;letter-spacing:0.08em;cursor:pointer;"></div>
+        </div>
+      </div>
+      <div class="modal-box" style="margin-bottom:0;">
+        <input type="text" id="redeemCodeInput" class="api-input" placeholder="Paste code (e.g. AX-PRO-8492)" style="text-transform:uppercase;" />
+        <button class="btn-primary" onclick="redeemProCode()">Activate (+2 Pro Videos)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INSTALLED PACKS ================= -->
+  <div class="modal-overlay" id="packsModal" onclick="if(event.target===this) closeModal('packsModal')">
+    <div class="floating-card">
+      <div class="card-modal-header">
+        <h3 class="modal-title">📦 Installed Packs</h3>
+        <button class="close-x-btn" onclick="closeModal('packsModal')">✕</button>
+      </div>
+      <p style="font-size:0.76rem;color:var(--text-muted);margin-bottom:13px;">Manage offline AI packs stored on your phone.</p>
+      <div class="modal-box" id="packsStatusList"></div>
+      <button class="btn-danger" onclick="clearInstalledPacks()">🗑 Clear All Packs (Free Phone Storage)</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: EXPORT READY ================= -->
+  <div class="modal-overlay" id="exportReadyModal" onclick="if(event.target===this) closeModal('exportReadyModal')">
+    <div class="floating-card">
+      <div class="card-modal-header">
+        <h3 class="modal-title">✅ Video Ready!</h3>
+        <button class="close-x-btn" onclick="closeModal('exportReadyModal')">✕</button>
+      </div>
+      <video id="exportedVideoPreview" controls playsinline></video>
+      <div id="exportFormatInfo" style="font-size:0.74rem;color:var(--text-muted);margin-bottom:12px;text-align:center;"></div>
+      <button class="btn-primary" style="margin-bottom:10px;" onclick="downloadExportedVideo()">💾 Save to Phone</button>
+      <button class="btn-gold" onclick="shareExportedVideo()">📤 Share / Save to Gallery</button>
+    </div>
+  </div>
+
+  
+  <!-- ================= MODAL: READABLE ERROR BOX ================= -->
+  <div class="modal-overlay" id="errorModal" onclick="if(event.target===this) closeModal('errorModal')">
+    <div class="floating-card" style="border-color:rgba(248,113,113,0.55);">
+      <div class="card-modal-header">
+        <h3 class="modal-title" style="color:#fca5a5;">⚠️ Error Details</h3>
+        <button class="close-x-btn" onclick="closeModal('errorModal')">✕</button>
+      </div>
+      <div id="errorModalText" style="font-size:0.82rem;color:#fecaca;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.45;word-break:break-word;user-select:text;"></div>
+      <button class="btn-primary" onclick="closeModal('errorModal')">OK, Samajh Gaya</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const AD_MONETIZATION_URL = "";
+
+    /* ================= EASING CURVES ================= */
+    const easeOutQuint = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 5);
+    const easeOutBack = x => {
+      const t = Math.max(0, Math.min(1, x));
+      const c1 = 1.65, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+
+    /* ================= ANIMATED STICKER & ICONIFY ASSET LOADER ================= */
+    const stickerAssetCache = new Map(); // url -> { type:'animated'|'static', frames:[], img:Image }
+
+    function loadImageCORS(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    // Decodes animated WebP/GIF into canvas-ready frames using Chrome's native ImageDecoder
+    async function loadAnimatedStickerAsset(url) {
+      if (!url) return null;
+      if (stickerAssetCache.has(url)) return stickerAssetCache.get(url);
+
+      try {
+        if ('ImageDecoder' in window && (url.includes('.webp') || url.includes('.gif'))) {
+          const resp = await fetch(url, { mode: 'cors' });
+          if (resp.ok) {
+            const ct = resp.headers.get('content-type') || (url.includes('.webp') ? 'image/webp' : 'image/gif');
+            const isSupported = await ImageDecoder.isTypeSupported(ct).catch(() => false);
+            if (isSupported) {
+              const decoder = new ImageDecoder({ data: resp.body, type: ct });
+              await decoder.tracks.ready;
+              const count = Math.min(24, decoder.tracks.selectedTrack.frameCount || 1);
+              if (count > 1) {
+                const frames = [];
+                for (let i = 0; i < count; i++) {
+                  const res = await decoder.decode({ frameIndex: i });
+                  const bmp = await createImageBitmap(res.image);
+                  res.image.close();
+                  frames.push(bmp);
+                }
+                const asset = { type: 'animated', frames, fps: 12 };
+                stickerAssetCache.set(url, asset);
+                return asset;
+              }
+            }
+          }
+        }
+      } catch (e) { /* Fallback to static image below */ }
+
+      try {
+        const img = await loadImageCORS(url);
+        const asset = { type: 'static', img };
+        stickerAssetCache.set(url, asset);
+        return asset;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Free Zero-Key Brand & UI Logos via Iconify CDN
+    const ICONIFY_LOGO_MAP = {
+      instagram: 'https://api.iconify.design/skill-icons/instagram.svg',
+      youtube: 'https://api.iconify.design/logos/youtube-icon.svg',
+      pinterest: 'https://api.iconify.design/logos/pinterest.svg',
+      capcut: 'https://api.iconify.design/fluent-emoji/clapper-board.svg',
+      edit: 'https://api.iconify.design/fluent-emoji/clapper-board.svg',
+      editing: 'https://api.iconify.design/fluent-emoji/clapper-board.svg',
+      cursor: 'https://api.iconify.design/fluent-emoji/computer-mouse.svg',
+      click: 'https://api.iconify.design/fluent-emoji/backhand-index-pointing-up.svg',
+      phone: 'https://api.iconify.design/fluent-emoji/mobile-phone.svg',
+      app: 'https://api.iconify.design/fluent-emoji/mobile-phone.svg',
+      idea: 'https://api.iconify.design/fluent-emoji/light-bulb.svg',
+      ideas: 'https://api.iconify.design/fluent-emoji/light-bulb.svg',
+      money: 'https://api.iconify.design/fluent-emoji/money-with-wings.svg',
+      fire: 'https://api.iconify.design/fluent-emoji/fire.svg',
+      viral: 'https://api.iconify.design/fluent-emoji/fire.svg',
+      comment: 'https://api.iconify.design/fluent-emoji/speech-balloon.svg',
+      follow: 'https://api.iconify.design/fluent-emoji/red-heart.svg',
+      cat: 'https://api.iconify.design/fluent-emoji/black-cat.svg',
+      spider: 'https://api.iconify.design/fluent-emoji/spider.svg',
+      rocket: 'https://api.iconify.design/fluent-emoji/rocket.svg',
+      laptop: 'https://api.iconify.design/fluent-emoji/laptop.svg'
+    };
+
+    const giphyQueryCache = new Map(); // query -> [url1, url2, url3...]
+
+    async function searchGiphyStickers(query, giphyKey) {
+      if (!giphyKey || !query) return [];
+      const key = query.toLowerCase().trim();
+      if (giphyQueryCache.has(key)) return giphyQueryCache.get(key);
+      try {
+        const res = await fetch(`https://api.giphy.com/v1/stickers/search?api_key=${encodeURIComponent(giphyKey)}&q=${encodeURIComponent(key)}&limit=6&rating=g`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const urls = (data.data || []).map(item =>
+          item?.images?.fixed_width_small?.webp || item?.images?.fixed_width?.webp || item?.images?.fixed_width_small?.url
+        ).filter(Boolean);
+        giphyQueryCache.set(key, urls);
+        return urls;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // Smart Selective Scene Director: ONLY returns a sticker when the scene truly needs one (no spam!)
+    function inferSceneStickerCue(sceneText, sceneIdx) {
+      const t = sceneText.toLowerCase();
+      if (t.includes('instagram') || t.includes('insta') || t.includes('reel')) return { type: 'logo', query: 'instagram', pos: 'under-word' };
+      if (t.includes('youtube')) return { type: 'logo', query: 'youtube', pos: 'under-word' };
+      if (t.includes('pinterest')) return { type: 'logo', query: 'pinterest', pos: 'under-word' };
+      if (t.includes('idea') || t.includes('soch') || t.includes('confus') || t.includes('nahi aate')) return { type: 'meme', query: 'confused cat', pos: 'bottom' };
+      if (t.includes('comment') || t.includes('type') || t.includes('likho')) return { type: 'meme', query: 'cat typing laptop', pos: 'bottom-left' };
+      if (t.includes('capcut') || t.includes('alight') || t.includes('editing')) return { type: 'meme', query: 'peeking cat', pos: 'left-peek' };
+      if (t.includes('follow') || t.includes('subscribe') || t.includes('page')) return { type: 'meme', query: 'happy cat heart', pos: 'bottom-right' };
+      if (t.includes('app') || t.includes('phone') || t.includes('download')) return { type: 'logo', query: 'phone', pos: 'top-right' };
+      if (t.includes('viral') || t.includes('fire') || t.includes('trending')) return { type: 'meme', query: 'fire', pos: 'top-right' };
+      if (t.includes('money') || t.includes('paisa') || t.includes('free')) return { type: 'logo', query: 'money', pos: 'top-right' };
+      if (t.includes('professional') || t.includes('pro') || t.includes('zero') || t.includes('grow')) return { type: 'logo', query: 'rocket', pos: 'top-right' };
+      if (t.includes('video') || t.includes('tutorial') || t.includes('project')) return { type: 'logo', query: 'edit', pos: 'top-right' };
+      return null; // Keep normal filler scenes clean without forced stickers!
+    }
+
+    /* ================= INLINE WEB WORKER (OFFLINE WHISPER-TINY) ================= */
+    let whisperWorker = null, workerReady = false;
+
+    function getWhisperWorker() {
+      if (whisperWorker) return whisperWorker;
+      const workerSrc = `
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+        env.allowLocalModels = false;
+        env.useBrowserCache = true;
+        if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+          env.backends.onnx.wasm.numThreads = 1;
+        }
+        let pipe = null;
+        self.onmessage = async (e) => {
+          const { type, pcm, language } = e.data;
+          try {
+            if (!pipe) {
+              pipe = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', {
+                quantized: true,
+                progress_callback: (info) => {
+                  if (info.status === 'progress' && info.progress) {
+                    self.postMessage({ type: 'progress', progress: info.progress, file: info.file || 'Fast Voice Pack' });
+                  }
+                }
+              });
+              self.postMessage({ type: 'loaded' });
+            }
+            if (type === 'load') return;
+            if (type === 'transcribe') {
+              const result = await pipe(pcm, {
+                chunk_length_s: 28, stride_length_s: 5,
+                language, task: 'transcribe', return_timestamps: true,
+                condition_on_previous_text: false, repetition_penalty: 1.25, no_repeat_ngram_size: 3
+              });
+              self.postMessage({ type: 'done', result });
+            }
+          } catch (err) {
+            self.postMessage({ type: 'error', message: err.message || 'AI worker error' });
+          }
+        };
+      `;
+      const blob = new Blob([workerSrc], { type: 'application/javascript' });
+      whisperWorker = new Worker(URL.createObjectURL(blob), { type: 'module' });
+      return whisperWorker;
+    }
+
+    function runWorkerLoad(onProgress) {
+      return new Promise((resolve, reject) => {
+        try {
+          const w = getWhisperWorker();
+          w.onmessage = (e) => {
+            const d = e.data;
+            if (d.type === 'progress' && onProgress) onProgress(d.progress, d.file);
+            else if (d.type === 'loaded') { workerReady = true; localStorage.setItem('ax_voice_pack_tiny_ready', '1'); resolve(); }
+            else if (d.type === 'error') reject(new Error(d.message));
+          };
+          w.onerror = () => reject(new Error('Worker init failed'));
+          w.postMessage({ type: 'load' });
+        } catch (err) { reject(err); }
+      });
+    }
+
+    function runWorkerTranscribe(pcm, language, onProgress) {
+      return new Promise((resolve, reject) => {
+        try {
+          const w = getWhisperWorker();
+          w.onmessage = (e) => {
+            const d = e.data;
+            if (d.type === 'progress' && onProgress) onProgress(d.progress, d.file);
+            else if (d.type === 'loaded') { workerReady = true; localStorage.setItem('ax_voice_pack_tiny_ready', '1'); }
+            else if (d.type === 'done') resolve(d.result);
+            else if (d.type === 'error') reject(new Error(d.message));
+          };
+          w.onerror = () => reject(new Error('Worker transcribe failed'));
+          w.postMessage({ type: 'transcribe', pcm, language });
+        } catch (err) { reject(err); }
+      });
+    }
+
+    /* ================= GEMINI FLASH DIRECTOR (HINGLISH + STICKER CUES) ================= */
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function normalizeAudioMime(file) {
+      const name = (file.name || '').toLowerCase();
+      const t = (file.type || '').toLowerCase();
+      if (name.endsWith('.wav') || t.includes('wav')) return 'audio/wav';
+      if (name.endsWith('.mp3') || t.includes('mpeg') || t.includes('mp3')) return 'audio/mp3';
+      if (name.endsWith('.m4a') || name.endsWith('.mp4') || t.includes('m4a') || t.includes('mp4')) return 'audio/mp4';
+      if (name.endsWith('.ogg') || t.includes('ogg')) return 'audio/ogg';
+      if (name.endsWith('.flac') || t.includes('flac')) return 'audio/flac';
+      if (name.endsWith('.aac') || t.includes('aac')) return 'audio/aac';
+      return 'audio/mp3';
+    }
+
+    function pcmToWavBase64(pcm, sampleRate = 16000) {
+      const len = pcm.length;
+      const buf = new ArrayBuffer(44 + len * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + len * 2, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, len * 2, true);
+      let offset = 44;
+      for (let i = 0; i < len; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, pcm[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      let binary = '';
+      const bytes = new Uint8Array(buf);
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    async function callGeminiWithFallback(apiKey, bodyObj) {
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      let lastErr = 'Gemini API error';
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyObj)
+        });
+        if (res.ok) return await res.json();
+        const errData = await res.json().catch(() => ({}));
+        lastErr = errData?.error?.message || `HTTP ${res.status}`;
+      }
+      throw new Error(lastErr);
+    }
+
+    function safeParseGeminiJSON(data) {
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const cleaned = rawText.replace(/```json|```/g, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const match = cleaned.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+        if (!match) throw new Error('Gemini JSON parse failed');
+        return JSON.parse(match[1]);
+      }
+    }
+
+    // Ultra-fast 2KB Text-Only Gemini Director (Polishes Hinglish + Picks Smart Non-Repeating Stickers)
+    async function directScenesWithGeminiText(words, langVal, apiKey, wantStickers) {
+      const sceneList = [];
+      for (let s = 0; s < words.length; s += 3) {
+        sceneList.push({ i: Math.floor(s / 3), t: words.slice(s, s + 3).map(w => w.text).join(' ') });
+      }
+      const prompt = `You are a viral Indian Instagram Reel video editor.
+Input scenes: ${JSON.stringify(sceneList)}
+Task 1: If language is "${langVal}", polish any rough Hinglish words in "fixes" as {"wordIdx":0,"text":"corrected"} (e.g. fix "pej"->"page", "cap cut"->"CapCut", "pahali"->"pehli", "vidiyo"->"video"). Keep array small (only words that need fixing).
+Task 2: ${wantStickers ? 'Pick visual stickers ONLY for 35-45% of scenes where a meme/logo genuinely adds impact. Leave filler scenes empty. NEVER repeat the same query twice! Each cue: {"sceneIdx":0,"type":"meme"|"logo","query":"unique 2-word meme like confused cat, cat typing, peeking cat, shocked cat, happy cat OR logo like instagram, youtube, pinterest, edit, phone, rocket, fire, money","pos":"bottom"|"left-peek"|"right-peek"|"top-right"|"under-word"}' : 'Return empty cues: []'}.
+Return ONLY valid JSON: {"fixes":[],"cues":[]}`;
+
+      const data = await callGeminiWithFallback(apiKey, {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.15, maxOutputTokens: 2048 }
+      });
+      return safeParseGeminiJSON(data);
+    }
+
+    async function transcribeWithGeminiDirector(file, pcm, langVal, apiKey, totalDur, wantStickers) {
+      // Compress large WAVs to compact 16kHz mono WAV so Gemini never fails on payload size
+      let b64, mimeType;
+      if (pcm && file.size > 2.2 * 1024 * 1024) {
+        b64 = pcmToWavBase64(pcm, 16000);
+        mimeType = 'audio/wav';
+      } else {
+        b64 = await fileToBase64(file);
+        mimeType = normalizeAudioMime(file);
+      }
+      const langInstruction = langVal === 'hinglish'
+        ? 'Transcribe the spoken Hindi/English audio into clean, natural Roman Hinglish (e.g. "Hey guys, kya tum bhi apni video ko professional look dena chahte ho"). Do NOT translate Hindi to English. Keep English brand names like CapCut, Alight Motion, Instagram, Pinterest accurately spelled.'
+        : (langVal === 'hindi' ? 'Transcribe in accurate Hindi Devanagari script.'
+        : (langVal === 'marathi' ? 'Transcribe in accurate Marathi script.' : 'Transcribe in accurate English.'));
+
+      const stickerExtra = wantStickers
+        ? `Also return a "cues" array ONLY for key scenes (max 40% of scenes, leave filler scenes empty, never repeat the same query twice).
+Each cue: {"sceneIdx":0,"type":"meme"|"logo","query":"2-word unique meme like 'confused cat','cat typing','mind blown' OR logo like 'instagram','youtube','pinterest','edit','rocket'","pos":"bottom"|"left-peek"|"right-peek"|"top-right"|"under-word"}.
+Return compact JSON: {"words":[["word",0.1,0.35],...],"cues":[...]}`
+        : `Return compact JSON: {"words":[["word",0.1,0.35],...],"cues":[]}`;
+
+      const prompt = `${langInstruction}
+Audio duration is ${totalDur.toFixed(2)}s. Cover the ENTIRE audio.
+${stickerExtra}
+Strictly valid JSON only.`;
+
+      const data = await callGeminiWithFallback(apiKey, {
+        contents: [{ parts: [{ inlineData: { mimeType, data: b64 } }, { text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 8192 }
+      });
+      const parsed = safeParseGeminiJSON(data);
+      const wordList = Array.isArray(parsed) ? parsed : (parsed.words || []);
+      const cues = Array.isArray(parsed.cues) ? parsed.cues : [];
+      return {
+        words: wordList.map(w => Array.isArray(w) ? ({
+          text: String(w[0] || '').trim(),
+          start: Math.max(0, Number(w[1]) || 0),
+          end: Math.max(0.1, Number(w[2]) || 0.2)
+        }) : ({
+          text: String(w.text || '').trim(),
+          start: Math.max(0, Number(w.start) || 0),
+          end: Math.max(0.1, Number(w.end) || 0.2)
+        })).filter(w => w.text),
+        cues
+      };
+    }
+
+    /* ================= PROGRESS ENGINE ================= */
+    let visualPct = 1, targetPct = 1, ceilingPct = 15, progressRaf = null, rotateSubFlag = false, subTick = 0;
+    const GLIDE_SUBS = [
+      'AI Director analyzing speech & mood...',
+      'Fetching transparent meme cutouts...',
+      'Loading crisp brand & UI logos...',
+      'Preparing 60fps kinetic scenes...'
+    ];
+
+    function setChecklist(activeStep) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('chk' + i);
+        if (!el) continue;
+        const icon = el.querySelector('.chk-icon');
+        el.classList.remove('active', 'done');
+        if (i < activeStep) { el.classList.add('done'); icon.textContent = '✓'; }
+        else if (i === activeStep) { el.classList.add('active'); icon.textContent = '⚡'; }
+        else { icon.textContent = '○'; }
+      }
+    }
+
+    function startProgressEngine() {
+      stopProgressEngine();
+      visualPct = 1; targetPct = 4; ceilingPct = 18; rotateSubFlag = false; subTick = 0;
+      const circle = document.getElementById('progressCircle');
+      const pctEl = document.getElementById('procPercent');
+
+      function tick() {
+        if (targetPct < ceilingPct) targetPct = Math.min(ceilingPct, targetPct + 0.12);
+        const diff = targetPct - visualPct;
+        if (diff > 0.02) {
+          visualPct += Math.max(0.1, diff * 0.09);
+          if (visualPct > targetPct) visualPct = targetPct;
+        }
+        const clamped = Math.max(1, Math.min(100, visualPct));
+        if (circle) circle.style.strokeDashoffset = 415 - (415 * clamped / 100);
+        if (pctEl) pctEl.textContent = `${Math.round(clamped)}%`;
+
+        if (rotateSubFlag) {
+          subTick++;
+          if (subTick % 140 === 0) {
+            document.getElementById('procSub').textContent = GLIDE_SUBS[Math.floor(subTick / 140) % GLIDE_SUBS.length];
+          }
+        }
+        progressRaf = requestAnimationFrame(tick);
+      }
+      progressRaf = requestAnimationFrame(tick);
+    }
+
+    function setProgressStage(newTarget, newCeiling, title, sub, rotate = false) {
+      targetPct = Math.max(targetPct, Math.min(100, newTarget));
+      ceilingPct = Math.max(ceilingPct, Math.min(100, newCeiling));
+      rotateSubFlag = rotate;
+      if (title) document.getElementById('procTitle').textContent = title;
+      if (sub) document.getElementById('procSub').textContent = sub;
+    }
+
+    function finishProgressTo100() {
+      return new Promise(resolve => {
+        targetPct = 100; ceilingPct = 100; rotateSubFlag = false;
+        const check = () => {
+          if (visualPct >= 99.4) {
+            visualPct = 100;
+            const circle = document.getElementById('progressCircle');
+            if (circle) circle.style.strokeDashoffset = 0;
+            document.getElementById('procPercent').textContent = '100%';
+            stopProgressEngine();
+            setTimeout(resolve, 150);
+          } else {
+            visualPct += Math.max(1.2, (100 - visualPct) * 0.18);
+            requestAnimationFrame(check);
+          }
+        };
+        requestAnimationFrame(check);
+      });
+    }
+
+    function stopProgressEngine() { if (progressRaf) { cancelAnimationFrame(progressRaf); progressRaf = null; } }
+    const yieldFrame = () => new Promise(r => setTimeout(r, 50));
+
+    /* ================= PRO FONTS & PACKS ================= */
+    let fontsLoaded = false;
+    async function ensureProFontsInstalled() {
+      if (fontsLoaded) return;
+      if (!document.getElementById('axProFontsLink')) {
+        const link = document.createElement('link');
+        link.id = 'axProFontsLink';
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@700;900&family=Poppins:wght@700;900&family=Satisfy&display=swap';
+        document.head.appendChild(link);
+      }
+      try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2000))]); } catch (e) {}
+      localStorage.setItem('ax_fonts_installed', '1');
+      fontsLoaded = true;
+    }
+
+    function openPacksModal() {
+      const vp = localStorage.getItem('ax_voice_pack_tiny_ready') === '1';
+      const fp = localStorage.getItem('ax_fonts_installed') === '1';
+      document.getElementById('packsStatusList').innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:0.84rem;">
+          <span>🎙 Fast Voice Pack (~40MB)</span>
+          <strong style="color:${vp ? '#4ade80' : '#94a3b8'}">${vp ? 'Installed' : 'Not Installed'}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+          <span>🔤 Pro Editorial Fonts</span>
+          <strong style="color:${fp ? '#4ade80' : '#94a3b8'}">${fp ? 'Installed' : 'Not Installed'}</strong>
+        </div>
+      `;
+      openModal('packsModal');
+    }
+
+    async function clearInstalledPacks() {
+      localStorage.removeItem('ax_voice_pack_tiny_ready');
+      localStorage.removeItem('ax_fonts_installed');
+      workerReady = false; fontsLoaded = false;
+      if (whisperWorker) { whisperWorker.terminate(); whisperWorker = null; }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      closeModal('packsModal');
+      updateModeStatusUI();
+      showToast('🗑 Packs cleared! Phone storage freed.');
+    }
+
+    /* ================= HINGLISH DICTIONARY ================= */
+    const HINGLISH_DICT = {
+      'मैं':'main','मेरा':'mera','मेरी':'meri','मेरे':'mere','मुझे':'mujhe','तुम':'tum','तुम्हारा':'tumhara','तुम्हें':'tumhe',
+      'आप':'aap','आपका':'aapka','आपको':'aapko','हम':'hum','हमारा':'hamara','हमें':'humein','यह':'yeh','ये':'ye','वह':'woh','वो':'wo',
+      'है':'hai','हैं':'hain','था':'tha','थी':'thi','थे':'the','हो':'ho','होगा':'hoga','नहीं':'nahi','ना':'na','मत':'mat','हाँ':'haan','हां':'haan',
+      'क्या':'kya','क्यों':'kyu','क्योंकि':'kyunki','कैसे':'kaise','कब':'kab','कहाँ':'kahan','कौन':'kaun','और':'aur','या':'ya','लेकिन':'lekin',
+      'पर':'par','फिर':'phir','तो':'toh','भी':'bhi','ही':'hi','बस':'bas','अगर':'agar','जब':'jab','तब':'tab','अब':'ab','अभी':'abhi',
+      'आज':'aaj','कल':'kal','बहुत':'bahut','ज़्यादा':'zyada','ज्यादा':'zyada','कम':'kam','सब':'sab','कुछ':'kuch','सबसे':'sabse',
+      'अच्छा':'accha','अच्छी':'acchi','बड़ा':'bada','छोटा':'chhota','नया':'naya','भाई':'bhai','दोस्त':'dost','यार':'yaar','लोग':'log',
+      'वीडियो':'video','ऐप':'app','एप':'app','फ़ोन':'phone','फोन':'phone','गाइस':'guys','हेलो':'hello','हे':'hey','दोस्तों':'dosto',
+      'एडिट':'edit','एडिटिंग':'editing','प्रो':'pro','प्रोफेशनल':'professional','लुक':'look','वायरल':'viral','रील':'reel','रील्स':'reels',
+      'टेक्स्ट':'text','फॉन्ट':'font','स्टाइल':'style','स्टिकर':'sticker','इमोजी':'emoji','ऑडियो':'audio','वॉइस':'voice','फ्री':'free',
+      'पैसा':'paisa','पैसे':'paise','करना':'karna','करते':'karte','करो':'karo','किया':'kiya','बनाना':'banana','बनाओ':'banao','देना':'dena',
+      'दो':'do','लेना':'lena','देखो':'dekho','सुनो':'suno','बताओ':'batao','चाहते':'chahte','चाहिए':'chahiye','सकते':'sakte','जाना':'jana',
+      'समझे':'samjhe','पता':'pata','सीधा':'seedha','तुरंत':'turant','एकदम':'ekdum','असली':'asli','इस्तेमाल':'istemaal','इस्तमाल':'istamal',
+      'यूज़':'use','डाउनलोड':'download','कोड':'code','अपनी':'apni','अपना':'apna','अपने':'apne','साथ':'saath','बिना':'bina','पहले':'pehle','बाद':'baad',
+      'पेज':'page','पहली':'pehli','बंद':'band','फ़ॉलो':'follow','फॉलो':'follow','बिलकुल':'bilkul','बिल्कुल':'bilkul','ज़ीरो':'zero','जीरो':'zero',
+      'स्टेप':'step','कैपकट':'CapCut','अलाइट':'Alight','मोशन':'Motion','ट्यूटोरियल':'tutorial','मिलने':'milne','वाला':'wala','मिलते':'milte',
+      'सीखना':'seekhna','सिखाऊंगा':'sikhaunga','करने':'karne','वाले':'wale','लाइक':'like','कमेंट':'comment','शेयर':'share','लिंक':'link'
+    };
+
+    function hindiWordToHinglish(raw) {
+      const cleaned = raw.trim();
+      if (!/[\u0900-\u097F]/.test(cleaned)) return cleaned;
+      const m = cleaned.match(/^([^a-zA-Z0-9\u0900-\u097F]*)([\u0900-\u097F]+)([^a-zA-Z0-9\u0900-\u097F]*)$/);
+      const pre = m ? m[1] : '', core = m ? m[2] : cleaned, suf = m ? m[3] : '';
+      if (HINGLISH_DICT[core]) return pre + HINGLISH_DICT[core] + suf;
+
+      const cons = { 'क':'k','ख':'kh','ग':'g','घ':'gh','च':'ch','छ':'chh','ज':'j','झ':'jh','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h','ज़':'z','ड़':'r','फ़':'f' };
+      const vows = { 'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ए':'e','ऐ':'ai','ओ':'o','औ':'au' };
+      const matra = { 'ा':'a','ि':'i','ी':'i','ु':'u','ू':'oo','े':'e','ै':'ai','ो':'o','ौ':'au','्':'','ं':'n','ँ':'n','ः':'h' };
+
+      let out = '';
+      for (let i = 0; i < core.length; i++) {
+        const ch = core[i], next = core[i + 1];
+        if (cons[ch]) {
+          out += cons[ch];
+          if (next && matra[next] !== undefined) { out += matra[next]; i++; }
+          else if (next && cons[next] && i < core.length - 1) out += 'a';
+        } else if (vows[ch]) out += vows[ch];
+        else if (matra[ch] !== undefined) out += matra[ch];
+        else out += ch;
+      }
+      return pre + out + suf;
+    }
+
+    /* ================= AUDIO DECODING & ALIGNMENT ================= */
+    async function decodeAudioTo16kHz(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer);
+      const targetRate = 16000;
+      const offlineCtx = new OfflineAudioContext(1, Math.ceil(decoded.duration * targetRate), targetRate);
+      const src = offlineCtx.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offlineCtx.destination);
+      src.start(0);
+      const rendered = await offlineCtx.startRendering();
+      if (audioCtx.close) audioCtx.close();
+      return { pcm: rendered.getChannelData(0), audioBuffer: decoded, duration: decoded.duration };
+    }
+
+    function cleanAndAlignWords(words, pcm, totalDur, sampleRate = 16000) {
+      const deduped = [];
+      let repeatCount = 0, lastNorm = '';
+      for (const w of words) {
+        const norm = (w.text || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097F]/g, '');
+        if (!norm) continue;
+        if (norm === lastNorm) {
+          repeatCount++;
+          if (repeatCount >= 2) continue;
+        } else {
+          repeatCount = 0;
+          lastNorm = norm;
+        }
+        const clampedEnd = Math.min(w.start + 2.2, Math.max(w.start + 0.1, w.end));
+        deduped.push({ text: w.text, start: w.start, end: clampedEnd });
+      }
+      if (!deduped.length) return deduped;
+
+      if (pcm && pcm.length) {
+        const winSize = Math.floor(sampleRate * 0.02);
+        const numFrames = Math.floor(pcm.length / winSize);
+        let maxRms = 0;
+        const rms = new Float32Array(numFrames);
+        for (let f = 0; f < numFrames; f++) {
+          let sum = 0; const base = f * winSize;
+          for (let j = 0; j < winSize; j++) { const v = pcm[base + j]; sum += v * v; }
+          const val = Math.sqrt(sum / winSize);
+          rms[f] = val; if (val > maxRms) maxRms = val;
+        }
+        const thresh = Math.max(0.012, maxRms * 0.12);
+        let firstSpeech = 0;
+        for (let f = 0; f < numFrames; f++) { if (rms[f] >= thresh) { firstSpeech = f * 0.02; break; } }
+        if (deduped[0].start < firstSpeech - 0.04 && firstSpeech < deduped[0].end) {
+          deduped[0].start = firstSpeech;
+        }
+      }
+
+      for (let i = 0; i < deduped.length - 1; i++) {
+        const gap = deduped[i + 1].start - deduped[i].end;
+        if (gap > 0 && gap <= 0.65) deduped[i].end = deduped[i + 1].start;
+      }
+      const lastW = deduped[deduped.length - 1];
+      lastW.end = Math.min(totalDur, Math.max(lastW.end, Math.min(totalDur, lastW.start + 1.8)));
+      return deduped;
+    }
+
+    /* ================= STYLES (STRICTLY 2 GROUPS: NORMAL & STICKER) ================= */
+    const ASPECT_RATIOS = [
+      { id: '9:16', label: '9:16', desc: 'Reels', w: 540, h: 960 },
+      { id: '16:9', label: '16:9', desc: 'Landscape', w: 960, h: 540 },
+      { id: '1:1',  label: '1:1',  desc: 'Square', w: 720, h: 720 },
+      { id: '4:5',  label: '4:5',  desc: 'Portrait', w: 640, h: 800 }
+    ];
+
+    const EDITORIAL_PALETTE = ['#D9531E', '#0F766E', '#BE185D', '#15803D', '#7E22CE', '#B45309'];
+    const DARK_EDITORIAL_PALETTE = ['#C084FC', '#FDE047', '#FB7185', '#38BDF8', '#4ADE80', '#F472B6'];
+
+    const STYLES = [
+      // Group 1: Normal Style (Free — Clean Editorial + Kinetic)
+      { id: 'editorial-mix', name: 'Editorial Mix', group: 'normal', mode: 'editorial', bg: '#FAF5E8', text: '#141414', palette: EDITORIAL_PALETTE, font: 'Montserrat', anim: 'wipe', liveBg: false, isPro: false, tag: 'Cream · 3-Font · Wipe' },
+      { id: 'ax-editorial', name: 'AX Editorial Dark', group: 'normal', mode: 'editorial', bg: '#07050f', text: '#F3E8FF', palette: DARK_EDITORIAL_PALETTE, font: 'Montserrat', anim: 'wipe', liveBg: true, isPro: false, tag: 'Dark Glass · 3-Font' },
+      { id: 'cinematic', name: 'Cinematic Mesh', group: 'normal', mode: 'stack', bg: '#090612', text: '#FFFFFF', palette: ['#C084FC', '#38BDF8'], font: 'Montserrat', anim: 'pop', liveBg: true, isPro: false, tag: 'Live Mesh · Pop' },
+      { id: 'karaoke', name: 'Karaoke Highlight', group: 'normal', mode: 'stack', bg: '#0C0A16', text: '#FFFFFF', palette: ['#FDE047', '#C084FC'], font: 'Poppins', anim: 'slide', liveBg: true, isPro: false, tag: 'Poppins · Slide' },
+      { id: 'bold-lines', name: 'Bold Lines', group: 'normal', mode: 'stack', bg: '#050508', text: '#FFFFFF', palette: ['#A855F7', '#F43F5E'], font: 'Bebas Neue', anim: 'glitch', liveBg: false, isPro: false, tag: 'Bebas · Glitch' },
+      { id: 'luxe-gold', name: 'Luxe Gold', group: 'normal', mode: 'editorial', bg: '#0D0905', text: '#FEF3C7', palette: ['#FBBF24', '#F59E0B'], font: 'Poppins', anim: 'wipe', liveBg: true, isPro: false, tag: 'Gold · Wipe' },
+
+      // Group 2: Sticker Style (Pro Code Required — Same Editorial Typography + Meme Stickers & Logos)
+      { id: 'sticker-editorial-mix', name: 'Editorial Mix + Stickers', group: 'sticker', mode: 'editorial', bg: '#FAF5E8', text: '#141414', palette: EDITORIAL_PALETTE, font: 'Montserrat', anim: 'wipe', liveBg: false, isPro: true, tag: 'Same Cream · 3-Font · Wipe' },
+      { id: 'sticker-ax-dark', name: 'AX Editorial Dark + Stickers', group: 'sticker', mode: 'editorial', bg: '#07050f', text: '#F3E8FF', palette: DARK_EDITORIAL_PALETTE, font: 'Montserrat', anim: 'wipe', liveBg: true, isPro: true, tag: 'Dark Glass · 3-Font · Wipe' },
+      { id: 'sticker-viral-cream', name: 'Viral Meme (Pop)', group: 'sticker', mode: 'editorial', bg: '#FAF5E8', text: '#141414', palette: EDITORIAL_PALETTE, font: 'Montserrat', anim: 'pop', liveBg: false, isPro: true, tag: 'GIPHY Memes · Pop · Cat' },
+      { id: 'sticker-luxe-gold', name: 'Luxe Gold + Stickers', group: 'sticker', mode: 'editorial', bg: '#0D0905', text: '#FEF3C7', palette: ['#FBBF24', '#F59E0B'], font: 'Poppins', anim: 'wipe', liveBg: true, isPro: true, tag: 'Gold · Wipe · Memes' }
+    ];
+
+    const QUICK_COLORS = ['#D9531E', '#0F766E', '#BE185D', '#7E22CE', '#38BDF8', '#FFFFFF', '#FDE047', '#141414'];
+    const CURSIVE_TRIGGERS = new Set(['apni','apna','apne','se','me','mein','ki','ka','ke','ko','toh','aur','agar','tum','aap','hum','cap','cut','the','and','for','with','your','my','in','on','of']);
+
+    let state = {
+      audioFile: null, audioUrl: null, audioBuffer: null, pcmBuffer: null, duration: 6.0,
+      mode: 'offline', styleGroup: 'normal',
+      selectedStyleId: 'editorial-mix', selectedStyleName: 'Editorial Mix', isProMode: false,
+      ambientStickers: true, ambientTopAsset: null, ambientBottomAsset: null,
+      sceneStickers: [], // [{ query, pos, urls:[], urlIdx:0, asset:null }]
+      layoutMode: 'editorial', liveBg: false,
+      words: [], selectedWordIdx: 0, activeTab: 'scenes', aspect: '9:16',
+      watermarkRemoved: false,
+      bgColor: '#FAF5E8', baseTextColor: '#141414', bgImage: null, customOverlayImg: null,
+      fontFamily: 'Montserrat', shadowEnabled: false,
+      syncOffset: -0.05, isPlaying: false, currentTime: 0, rafId: null,
+      playCtx: null, playSource: null, playStartCtxTime: 0, playOffset: 0,
+      exportedBlob: null, exportedUrl: null, exportedFileName: 'AX_EDIT_Video.mp4', exportedMime: 'video/mp4'
+    };
+
+    /* ================= CREDITS, WATERMARK AD & CODE ================= */
+    const getCredits = () => parseInt(localStorage.getItem('ax_pro_credits') || '0', 10);
+    const setCredits = (n) => { localStorage.setItem('ax_pro_credits', String(Math.max(0, n))); refreshCreditUI(); };
+
+    function refreshCreditUI() {
+      const c = getCredits();
+      ['homeCredits', 'kinCredits', 'styleCredits'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = c; });
+      const dd = document.getElementById('ddCredits'); if (dd) dd.textContent = `${c}/2`;
+      const stTag = document.getElementById('stickerTabTag');
+      if (stTag) stTag.textContent = c > 0 ? `✨ ${c} Left` : '🔒 Pro Code';
+      const bTitle = document.getElementById('stickerBannerTitle');
+      const bSub = document.getElementById('stickerBannerSub');
+      if (bTitle && bSub) {
+        if (c > 0) {
+          bTitle.textContent = `✨ Sticker Style Unlocked (${c} Pro Videos left)`;
+          bSub.textContent = getSavedGiphyKey() ? 'GIPHY + Iconify Logos + Ambient Cat ready!' : 'Tip: Add free GIPHY key in ⋮ API Keys for animated cat memes.';
+        } else {
+          bTitle.textContent = '🔒 Pro Code Required for Sticker Style';
+          bSub.textContent = 'Real GIPHY meme cutouts + Brand logos + Ambient walking cat.';
+        }
+      }
+    }
+
+    function watchAdRemoveWatermark() {
+      if (AD_MONETIZATION_URL) window.open(AD_MONETIZATION_URL, '_blank');
+      const btn = document.getElementById('wmWatchAdBtn');
+      btn.disabled = true; let sec = 3; btn.textContent = `Watching Ad... (${sec}s)`;
+      const iv = setInterval(() => {
+        sec--;
+        if (sec > 0) btn.textContent = `Watching Ad... (${sec}s)`;
+        else {
+          clearInterval(iv);
+          state.watermarkRemoved = true;
+          document.getElementById('wmOverlayPill').classList.add('hidden');
+          btn.disabled = false; btn.textContent = '🎬 Watch Ad to Remove Watermark';
+          closeModal('watermarkAdModal'); renderFrame(state.currentTime);
+          showToast('✅ AX EDIT Watermark removed!');
+        }
+      }, 1000);
+    }
+
+    function triggerAdForCode() {
+      if (AD_MONETIZATION_URL) window.open(AD_MONETIZATION_URL, '_blank');
+      const btn = document.getElementById('watchAdBtn'); btn.disabled = true;
+      let sec = 3; btn.textContent = `Verifying Ad... (${sec}s)`;
+      const iv = setInterval(() => {
+        sec--;
+        if (sec > 0) btn.textContent = `Verifying Ad... (${sec}s)`;
+        else {
+          clearInterval(iv);
+          const code = 'AX-PRO-' + Math.floor(1000 + Math.random() * 9000);
+          document.getElementById('generatedCodeText').textContent = code;
+          document.getElementById('generatedCodeBox').style.display = 'block';
+          document.getElementById('redeemCodeInput').value = code;
+          btn.disabled = false; btn.textContent = '🎬 Get Code (Watch Ad)';
+          showToast('Code ready! Tap Activate');
+        }
+      }, 1000);
+    }
+
+    function copyGeneratedCode() {
+      const code = document.getElementById('generatedCodeText').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(code);
+      document.getElementById('redeemCodeInput').value = code;
+      showToast('Code copied!');
+    }
+
+    function redeemProCode() {
+      const input = document.getElementById('redeemCodeInput').value.trim().toUpperCase();
+      if (!/^(AX|VX)-PRO-\d{4}$/.test(input)) return showToast('Invalid code format!');
+      const used = JSON.parse(localStorage.getItem('ax_used_codes') || '[]');
+      if (used.includes(input)) return showToast('Code already used!');
+      used.push(input); localStorage.setItem('ax_used_codes', JSON.stringify(used));
+      setCredits(2);
+      document.getElementById('redeemCodeInput').value = '';
+      document.getElementById('generatedCodeBox').style.display = 'none';
+      closeModal('codeModal');
+      showToast('🎉 +2 Pro Sticker Videos unlocked!');
+    }
+
+    /* ================= NAVIGATION & KEYS ================= */
+    function getSavedGeminiKey() { return localStorage.getItem('ax_gemini_key') || localStorage.getItem('vx_gemini_key') || ''; }
+    function getSavedGiphyKey() { return localStorage.getItem('ax_giphy_key') || ''; }
+    function getSavedGroqKey() { return localStorage.getItem('ax_groq_key') || localStorage.getItem('vx_groq_key') || ''; }
+
+    function openThreeDotMenu() { refreshCreditUI(); document.getElementById('threeDotDropdown').classList.add('active'); }
+    function closeThreeDotMenu() { document.getElementById('threeDotDropdown').classList.remove('active'); }
+    function goToScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+      if (id === 'kineticScreen') updateModeStatusUI();
+      if (id === 'styleScreen') switchStyleMode(state.styleGroup);
+      if (id === 'editorScreen') requestAnimationFrame(fitCanvasToStage);
+    }
+    function openModal(id) { refreshCreditUI(); document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function openApiKeysModal() {
+      document.getElementById('geminiKeyInput').value = getSavedGeminiKey();
+      document.getElementById('giphyKeyInput').value = getSavedGiphyKey();
+      document.getElementById('groqKeyInput').value = getSavedGroqKey();
+      openModal('apiKeysModal');
+    }
+    function saveApiKeys() {
+      localStorage.setItem('ax_gemini_key', document.getElementById('geminiKeyInput').value.trim());
+      localStorage.setItem('ax_giphy_key', document.getElementById('giphyKeyInput').value.trim());
+      localStorage.setItem('ax_groq_key', document.getElementById('groqKeyInput').value.trim());
+      closeModal('apiKeysModal'); updateModeStatusUI(); refreshCreditUI();
+      showToast('API Keys saved on your phone!');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+    function showErrorModal(msg) {
+      const el = document.getElementById('errorModalText');
+      if (el) el.textContent = msg;
+      openModal('errorModal');
+    }
+
+    /* ================= AUDIO PICK ================= */
+    function setTranscribeMode(m) {
+      state.mode = m;
+      document.getElementById('modeOffline').classList.toggle('active', m === 'offline');
+      document.getElementById('modeOnline').classList.toggle('active', m === 'online');
+      updateModeStatusUI();
+    }
+
+    function updateModeStatusUI() {
+      const card = document.getElementById('statusCard');
+      const lang = document.getElementById('languageSelect').options[document.getElementById('languageSelect').selectedIndex].text.split(' ')[0];
+      if (state.mode === 'offline') {
+        const packReady = localStorage.getItem('ax_voice_pack_tiny_ready') === '1' || workerReady;
+        card.className = 'status-card ' + (packReady ? 'ok' : '');
+        if (packReady) {
+          card.innerHTML = `<div>✓ <strong>Fast ${lang} Voice Pack (~40MB) ready.</strong> Quick offline draft (edit any word in Scenes).</div>`;
+        } else {
+          card.innerHTML = `
+            <div><strong>Fast Voice Pack Not Installed (~40MB)</strong><br>Install once on your phone for quick offline ${lang} drafts.</div>
+            <button class="pack-action-btn" id="installPackBtn" onclick="installVoicePackFromUI()">⬇ Download Fast Voice Pack (~40MB)</button>
+            <div class="mini-progress-track" id="packProgTrack"><div class="mini-progress-fill" id="packProgFill"></div></div>
+          `;
+        }
+      } else {
+        const hasGemini = !!getSavedGeminiKey();
+        const hasGroq = !!getSavedGroqKey();
+        if (hasGemini) {
+          card.className = 'status-card ok';
+          card.innerHTML = `<div>⭐ <strong>Gemini Director Active:</strong> 99% accurate ${lang} + smart meme sticker cues.</div>`;
+        } else if (hasGroq) {
+          card.className = 'status-card ok';
+          card.innerHTML = `<div>⚡ <strong>Groq Cloud Active:</strong> Fast word-level ${lang} sync ready.</div>`;
+        } else {
+          card.className = 'status-card warn';
+          card.innerHTML = `
+            <div>⭐ <strong>99% Accurate Hinglish + AI Director</strong><br>Free Gemini API Key + GIPHY Key paste karo!</div>
+            <button class="pack-action-btn gold" onclick="openApiKeysModal()">🔑 Enter / Get Free API Keys</button>
+          `;
+        }
+      }
+    }
+
+    async function installVoicePackFromUI() {
+      const btn = document.getElementById('installPackBtn');
+      const track = document.getElementById('packProgTrack');
+      const fill = document.getElementById('packProgFill');
+      if (!btn) return;
+      btn.disabled = true; btn.textContent = 'Downloading Fast Pack... 1%'; track.style.display = 'block';
+      try {
+        await ensureProFontsInstalled();
+        await runWorkerLoad((pct) => {
+          const p = Math.max(1, Math.round(pct));
+          btn.textContent = `Downloading Fast Pack... ${p}%`;
+          fill.style.width = `${p}%`;
+        });
+        showToast('✓ Fast Voice Pack installed!');
+        updateModeStatusUI();
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Retry Download Fast Pack';
+        showToast('Download failed — check internet');
+      }
+    }
+
+    document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      state.audioFile = file;
+      state.pcmBuffer = null; state.audioBuffer = null;
+      if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+      state.audioUrl = URL.createObjectURL(file);
+
+      document.getElementById('audioDropzone').classList.add('has-file');
+      document.getElementById('dropTitle').textContent = file.name;
+      document.getElementById('dropSub').textContent = `${(file.size / 1048576).toFixed(2)} MB · Decoding...`;
+
+      const wrap = document.getElementById('importProgWrap');
+      const fill = document.getElementById('importProgFill');
+      const txt = document.getElementById('importProgText');
+      const cta = document.getElementById('kineticCtaBtn');
+      wrap.style.display = 'block'; cta.classList.remove('ready'); cta.textContent = 'Extracting audio...';
+
+      let p = 1;
+      const iv = setInterval(() => {
+        if (p < 88) { p += 4; fill.style.width = p + '%'; txt.textContent = `Extracting 16kHz audio... ${p}%`; }
+      }, 60);
+
+      try {
+        const decoded = await decodeAudioTo16kHz(file);
+        state.pcmBuffer = decoded.pcm;
+        state.audioBuffer = decoded.audioBuffer;
+        state.duration = decoded.duration;
+        clearInterval(iv);
+        fill.style.width = '100%'; txt.textContent = 'Audio extracted · 100%';
+        document.getElementById('dropSub').textContent = `${(file.size / 1048576).toFixed(2)} MB · ${state.duration.toFixed(1)}s Ready`;
+        setTimeout(() => { wrap.style.display = 'none'; }, 450);
+        cta.textContent = 'Choose a style →'; cta.classList.add('ready');
+        showToast('Audio ready!');
+      } catch (err) {
+        clearInterval(iv); wrap.style.display = 'none';
+        cta.textContent = 'Choose a style →'; cta.classList.add('ready');
+        showToast('Audio loaded!');
+      }
+    });
+
+    function handleAudioContinue() {
+      if (!state.audioFile) return document.getElementById('audioFileInput').click();
+      if (state.mode === 'online' && !getSavedGeminiKey() && !getSavedGroqKey()) {
+        showToast('Gemini ya Groq API Key add karo!'); openApiKeysModal(); return;
+      }
+      goToScreen('styleScreen');
+    }
+
+    /* ================= STYLE GALLERY (STRICTLY 2 TABS) ================= */
+    function switchStyleMode(group) {
+      state.styleGroup = group;
+      document.getElementById('tabNormal').classList.toggle('active', group === 'normal');
+      document.getElementById('tabSticker').classList.toggle('active', group === 'sticker');
+      document.getElementById('stickerLockBanner').classList.toggle('visible', group === 'sticker');
+      document.getElementById('ambientToggleRow').style.display = group === 'sticker' ? 'flex' : 'none';
+
+      const groupStyles = STYLES.filter(s => s.group === group);
+      if (groupStyles.length && !groupStyles.some(s => s.id === state.selectedStyleId)) {
+        const first = groupStyles[0];
+        selectStyle(first.id, first.name, first.isPro, false);
+      }
+      renderStyleCards();
+    }
+
+    function renderStyleCards() {
+      const grid = document.getElementById('stylesGrid');
+      const list = STYLES.filter(s => s.group === state.styleGroup);
+
+      grid.innerHTML = list.map(s => {
+        const isSel = state.selectedStyleId === s.id;
+        const isLight = s.bg === '#FAF5E8';
+        let previewInner = '';
+
+        if (s.group === 'sticker') {
+          previewInner = `
+            <div style="position:absolute;top:7px;left:8px;font-size:0.95rem;">🐱</div>
+            <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.06em;opacity:0.85;">HEY GUYS</div>
+            <div style="font-size:1.12rem;font-weight:900;color:${s.palette[0]};line-height:1.1;">VIRAL</div>
+            <div style="font-size:0.92rem;font-style:italic;color:${isLight ? '#141414' : '#e9d5ff'};font-family:Georgia,serif;">editorial + 🎬</div>
+          `;
+        } else if (s.mode === 'editorial') {
+          previewInner = `
+            <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;opacity:0.85;">HEY GUYS</div>
+            <div style="font-size:1.15rem;font-weight:900;color:${s.palette[0]};line-height:1.1;">VIRAL</div>
+            <div style="font-size:0.95rem;font-style:italic;color:${isLight ? '#141414' : '#e9d5ff'};font-family:Georgia,serif;">editorial</div>
+          `;
+        } else {
+          previewInner = `
+            <div style="font-size:1.18rem;font-weight:900;color:${s.palette[0]};">AX EDIT</div>
+            <div style="font-size:0.82rem;font-weight:700;opacity:0.75;">TYPOGRAPHY</div>
+          `;
+        }
+
+        return `
+          <div class="style-card ${isSel ? (s.isPro ? 'pro-selected' : 'selected') : ''}" onclick="selectStyle('${s.id}', '${s.name}', ${s.isPro}, true)">
+            <span class="style-check">${s.isPro ? '⚡ PRO' : '✓'}</span>
+            <div class="style-preview" style="background:${s.bg};color:${s.text};">${previewInner}</div>
+            <div class="style-meta">
+              <div class="style-name">${s.name}</div>
+              <div class="style-tag">${s.tag}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshCreditUI();
+      updateCreateButtonUI();
+    }
+
+    function selectStyle(id, name, isPro, shouldRender = true) {
+      state.selectedStyleId = id;
+      state.selectedStyleName = name;
+      state.isProMode = isPro;
+      if (shouldRender) renderStyleCards();
+      else updateCreateButtonUI();
+    }
+
+    function updateCreateButtonUI() {
+      const btn = document.getElementById('createStyleBtn');
+      if (state.isProMode) {
+        btn.className = 'cta-btn gold-ready';
+        btn.textContent = getCredits() > 0 ? `🐱 Create with ${state.selectedStyleName}` : `🔒 Unlock Sticker Style (Pro Code)`;
+      } else {
+        btn.className = 'cta-btn ready';
+        btn.textContent = `Create with ${state.selectedStyleName}`;
+      }
+    }
+
+    /* ================= PROCESSING + STICKER ASSET PRELOADER ================= */
+    async function resolveSceneStickers(words, directorCues) {
+      const giphyKey = getSavedGiphyKey();
+      const totalScenes = Math.ceil(words.length / 3);
+      state.sceneStickers = [];
+
+      // Preload ambient top swinging + bottom walking cat stickers if enabled
+      if (state.isProMode && state.ambientStickers) {
+        const [topUrls, botUrls] = await Promise.all([
+          giphyKey ? searchGiphyStickers('spiderman hanging', giphyKey) : Promise.resolve([]),
+          giphyKey ? searchGiphyStickers('black cat walking', giphyKey) : Promise.resolve([])
+        ]);
+        const topUrl = topUrls[0] || ICONIFY_LOGO_MAP.spider;
+        const botUrl = botUrls[0] || ICONIFY_LOGO_MAP.cat;
+        const [topAsset, botAsset] = await Promise.all([
+          loadAnimatedStickerAsset(topUrl),
+          loadAnimatedStickerAsset(botUrl)
+        ]);
+        state.ambientTopAsset = topAsset;
+        state.ambientBottomAsset = botAsset;
+      } else {
+        state.ambientTopAsset = null;
+        state.ambientBottomAsset = null;
+      }
+
+      if (!state.isProMode) return;
+
+      // Selective & Non-Repeating Sticker Resolution: only on scenes that need one, never repeating same PNG
+      const usedUrls = new Set();
+      let lastStickerScene = -2;
+      const resolved = new Array(totalScenes).fill(null);
+
+      for (let s = 0; s < totalScenes; s++) {
+        const slice = words.slice(s * 3, s * 3 + 3);
+        const sceneText = slice.map(w => w.text).join(' ');
+        const aiCue = directorCues.find(c => Number(c.sceneIdx) === s);
+        const cue = directorCues.length ? aiCue : inferSceneStickerCue(sceneText, s);
+
+        // Skip if no sticker needed or if previous scene already had one (keeps video clean & human-edited)
+        if (!cue || (s - lastStickerScene < 2 && !aiCue)) continue;
+
+        const q = String(cue.query || '').toLowerCase().trim();
+        if (!q) continue;
+
+        let urls = [];
+        if (cue.type === 'logo' || ICONIFY_LOGO_MAP[q]) {
+          const logoKey = Object.keys(ICONIFY_LOGO_MAP).find(k => q.includes(k));
+          if (logoKey) urls.push(ICONIFY_LOGO_MAP[logoKey]);
+        }
+        if (!urls.length && giphyKey) {
+          urls = await searchGiphyStickers(q, giphyKey);
+        }
+        if (!urls.length) continue;
+
+        // Pick a URL that hasn't been used yet so the same PNG never repeats!
+        let chosenIdx = urls.findIndex(u => !usedUrls.has(u));
+        if (chosenIdx === -1) continue; // All results for this query were already used -> skip to avoid repetition
+
+        const chosenUrl = urls[chosenIdx];
+        usedUrls.add(chosenUrl);
+        const asset = await loadAnimatedStickerAsset(chosenUrl);
+        if (asset) {
+          resolved[s] = { query: q, pos: cue.pos || 'bottom-right', urls, urlIdx: chosenIdx, asset };
+          lastStickerScene = s;
+        }
+      }
+
+      state.sceneStickers = resolved;
+    }
+
+    async function swapCurrentSceneSticker() {
+      const sceneIdx = Math.floor(state.selectedWordIdx / 3);
+      let sc = state.sceneStickers[sceneIdx];
+      if (!sc) {
+        sc = { query: 'funny cat', pos: 'bottom-right', urls: [], urlIdx: 0, asset: null };
+        state.sceneStickers[sceneIdx] = sc;
+      }
+      const giphyKey = getSavedGiphyKey();
+      if (sc.urls.length <= 1 && giphyKey) {
+        showToast('Searching more stickers...');
+        const more = await searchGiphyStickers(sc.query || 'funny cat', giphyKey);
+        if (more.length) sc.urls = more;
+      }
+      if (sc.urls.length > 1) {
+        sc.urlIdx = (sc.urlIdx + 1) % sc.urls.length;
+        sc.asset = await loadAnimatedStickerAsset(sc.urls[sc.urlIdx]);
+        renderFrame(state.currentTime);
+        showToast('🔄 Sticker swapped!');
+      } else {
+        const logoKeys = Object.keys(ICONIFY_LOGO_MAP);
+        const nextKey = logoKeys[Math.floor(Math.random() * logoKeys.length)];
+        sc.urls = [ICONIFY_LOGO_MAP[nextKey]];
+        sc.asset = await loadAnimatedStickerAsset(sc.urls[0]);
+        renderFrame(state.currentTime);
+        showToast('🔄 Swapped icon! (Add GIPHY key for meme cutouts)');
+      }
+    }
+
+    async function searchCustomSceneSticker() {
+      const inp = document.getElementById('customStickerQuery');
+      const q = (inp?.value || '').trim();
+      if (!q) return;
+      const sceneIdx = Math.floor(state.selectedWordIdx / 3);
+      const giphyKey = getSavedGiphyKey();
+      let urls = [];
+      if (ICONIFY_LOGO_MAP[q.toLowerCase()]) urls = [ICONIFY_LOGO_MAP[q.toLowerCase()]];
+      else if (giphyKey) urls = await searchGiphyStickers(q, giphyKey);
+
+      if (!urls.length) {
+        return showToast(giphyKey ? 'No sticker found for "' + q + '"' : 'Add free GIPHY key in ⋮ API Keys to search memes!');
+      }
+      const asset = await loadAnimatedStickerAsset(urls[0]);
+      state.sceneStickers[sceneIdx] = { query: q, pos: state.sceneStickers[sceneIdx]?.pos || 'bottom-right', urls, urlIdx: 0, asset };
+      renderFrame(state.currentTime);
+      showToast('✅ Applied "' + q + '" sticker!');
+    }
+
+    async function startProcessing() {
+      if (state.isProMode && getCredits() <= 0) {
+        showToast('Sticker Style ke liye Pro Code chahiye!');
+        openModal('codeModal');
+        return;
+      }
+      state.ambientStickers = document.getElementById('ambientStickersToggle')?.checked ?? true;
+      state.watermarkRemoved = false;
+      goToScreen('processingScreen');
+
+      setChecklist(1);
+      startProgressEngine();
+      setProgressStage(6, 18, 'Preparing AX EDIT...', 'Caching Pro Editorial fonts', false);
+      await yieldFrame();
+
+      const langVal = document.getElementById('languageSelect').value;
+      let rawWords = [], directorCues = [];
+
+      try {
+        await ensureProFontsInstalled();
+        setChecklist(2);
+        setProgressStage(20, 34, 'Checking Audio Stream...', 'Preparing 16kHz PCM data', false);
+        await yieldFrame();
+
+        if (!state.pcmBuffer) {
+          const decoded = await decodeAudioTo16kHz(state.audioFile);
+          state.pcmBuffer = decoded.pcm;
+          state.audioBuffer = decoded.audioBuffer;
+          state.duration = decoded.duration;
+        }
+
+        setChecklist(3);
+        if (state.mode === 'online') {
+          const geminiKey = getSavedGeminiKey();
+          const groqKey = getSavedGroqKey();
+
+          if (groqKey) {
+            // Hybrid Mode: Groq for 2s exact word timestamps, then Gemini Text-Only (2KB) for Hinglish Polish + AI Director!
+            setProgressStage(38, 62, '⚡ Groq Fast Sync...', 'Fetching exact word timestamps', true);
+            await yieldFrame();
+            const fd = new FormData();
+            fd.append('file', state.audioFile);
+            fd.append('model', 'whisper-large-v3-turbo');
+            fd.append('response_format', 'verbose_json');
+            fd.append('timestamp_granularities[]', 'word');
+            fd.append('temperature', '0');
+            if (langVal === 'hinglish' || langVal === 'hindi') {
+              fd.append('language', 'hi');
+              fd.append('prompt', 'Hey guys, kya tum bhi apni video ko professional look dena chahte ho? CapCut, Alight Motion, Instagram, Pinterest, step by step, follow.');
+            } else if (langVal === 'marathi') fd.append('language', 'mr');
+            else fd.append('language', 'en');
+
+            const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+              method: 'POST', headers: { 'Authorization': `Bearer ${groqKey}` }, body: fd
+            });
+            if (!res.ok) throw new Error('Groq API Key invalid ya network error');
+            const data = await res.json();
+            if (data.words && data.words.length) {
+              rawWords = data.words.map(w => ({ text: langVal === 'hinglish' ? hindiWordToHinglish(w.word) : w.word.trim(), start: w.start, end: w.end }));
+            }
+
+            if (geminiKey && rawWords.length) {
+              try {
+                setProgressStage(64, 78, '⭐ Gemini AI Director...', 'Polishing Hinglish & directing meme stickers', true);
+                await yieldFrame();
+                const dir = await directScenesWithGeminiText(rawWords, langVal, geminiKey, state.isProMode);
+                if (Array.isArray(dir.fixes)) {
+                  dir.fixes.forEach(fx => {
+                    const wi = Number(fx.wordIdx);
+                    if (rawWords[wi] && fx.text) rawWords[wi].text = String(fx.text).trim();
+                  });
+                }
+                if (Array.isArray(dir.cues)) directorCues = dir.cues;
+              } catch (gErr) {
+                console.warn('Gemini Director fallback:', gErr.message);
+              }
+            }
+          } else if (geminiKey) {
+            setProgressStage(38, 76, '⭐ Gemini AI Director...', 'Transcribing Hinglish & directing sticker scenes', true);
+            await yieldFrame();
+            const res = await transcribeWithGeminiDirector(state.audioFile, state.pcmBuffer, langVal, geminiKey, state.duration, state.isProMode);
+            rawWords = res.words;
+            directorCues = res.cues;
+          }
+        } else {
+          setProgressStage(36, 76, 'Fast Offline AI Listening...', 'Using ISO language lock + anti-loop...', true);
+          const isoLang = (langVal === 'hinglish' || langVal === 'hindi') ? 'hi' : (langVal === 'marathi' ? 'mr' : 'en');
+          const result = await runWorkerTranscribe(state.pcmBuffer, isoLang, (pct, file) => {
+            const mapped = 36 + pct * 0.25;
+            setProgressStage(mapped, 64, 'Downloading Fast Pack...', `${file} (${Math.round(pct)}%)`, false);
+          });
+
+          if (result.chunks && result.chunks.length) {
+            result.chunks.forEach(ch => {
+              const txt = (ch.text || '').trim();
+              if (!txt) return;
+              const start = ch.timestamp && ch.timestamp[0] != null ? ch.timestamp[0] : 0;
+              const end = ch.timestamp && ch.timestamp[1] != null ? ch.timestamp[1] : state.duration;
+              const segDur = Math.max(0.2, end - start);
+              const parts = txt.split(/\s+/).filter(Boolean);
+              const weights = parts.map(p => Math.max(2, p.length));
+              const totalWeight = weights.reduce((a, b) => a + b, 0);
+              let cur = start;
+              parts.forEach((p, idx) => {
+                const dur = (weights[idx] / totalWeight) * segDur;
+                rawWords.push({ text: langVal === 'hinglish' ? hindiWordToHinglish(p) : p, start: cur, end: cur + dur });
+                cur += dur;
+              });
+            });
+          }
+        }
+
+        rawWords = cleanAndAlignWords(rawWords, state.pcmBuffer, state.duration, 16000);
+        if (!rawWords.length) throw new Error('Audio me clear voice nahi mili!');
+
+        setChecklist(4);
+        setProgressStage(78, 96, state.isProMode ? 'Loading Meme Stickers & Logos...' : 'Building 60fps Scenes...', 'Preloading transparent assets', true);
+        await yieldFrame();
+        await resolveSceneStickers(rawWords, directorCues);
+      } catch (err) {
+        stopProgressEngine();
+        console.error(err);
+        goToScreen('kineticScreen');
+        showErrorModal(err.message || 'Audio transcribe failed');
+        return;
+      }
+
+      const styleObj = STYLES.find(s => s.id === state.selectedStyleId) || STYLES[0];
+      state.layoutMode = styleObj.mode;
+      state.fontFamily = styleObj.font;
+      state.bgColor = styleObj.bg;
+      state.baseTextColor = styleObj.text;
+      state.liveBg = styleObj.liveBg;
+      state.shadowEnabled = styleObj.bg !== '#FAF5E8';
+
+      state.words = rawWords.map((w, i) => {
+        const sceneIdx = Math.floor(i / 3);
+        const posInScene = i % 3;
+        const lower = w.text.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const isCursive = CURSIVE_TRIGGERS.has(lower);
+        const isHero = !isCursive && (posInScene === 1 || w.text.length >= 6);
+        const sceneAccent = styleObj.palette[sceneIdx % styleObj.palette.length];
+        return {
+          text: w.text, start: w.start, end: w.end,
+          color: isHero ? sceneAccent : styleObj.text,
+          role: isHero ? 'hero' : (isCursive ? 'cursive' : 'support'),
+          sizeScale: 1.0,
+          anim: styleObj.anim
+        };
+      });
+
+      if (state.isProMode) setCredits(getCredits() - 1);
+      setChecklist(5);
+      document.getElementById('procTitle').textContent = 'Ready!';
+      document.getElementById('procSub').textContent = 'Launching AX EDIT Studio';
+      await finishProgressTo100();
+      openEditor();
+    }
+
+    /* ================= ZERO-CLIPPING CANVAS FIT & PLAYBACK ================= */
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function fitCanvasToStage() {
+      const stage = document.getElementById('canvasStage');
+      if (!stage || !canvas.width || !canvas.height) return;
+      const availW = Math.max(120, stage.clientWidth - 20);
+      const availH = Math.max(120, stage.clientHeight - 20);
+      const scale = Math.min(availW / canvas.width, availH / canvas.height);
+      const dispW = Math.floor(canvas.width * scale);
+      const dispH = Math.floor(canvas.height * scale);
+      canvas.style.width = dispW + 'px';
+      canvas.style.height = dispH + 'px';
+      const wrapper = document.getElementById('canvasWrapper');
+      if (wrapper) { wrapper.style.width = dispW + 'px'; wrapper.style.height = dispH + 'px'; }
+    }
+    window.addEventListener('resize', fitCanvasToStage);
+
+    function openEditor() {
+      goToScreen('editorScreen');
+      state.currentTime = 0; state.isPlaying = false; state.selectedWordIdx = 0;
+      document.getElementById('editorModeBadge').style.display = state.isProMode ? 'inline-block' : 'none';
+      document.getElementById('wmOverlayPill').classList.toggle('hidden', state.watermarkRemoved);
+      document.getElementById('timelineSlider').max = state.duration;
+      document.getElementById('timelineSlider').value = 0;
+      document.getElementById('timeLabel').textContent = `0.0s / ${state.duration.toFixed(1)}s`;
+      updateCanvasSize();
+      switchEditorTab('scenes', document.querySelector('.ed-tab'));
+      requestAnimationFrame(() => { fitCanvasToStage(); renderFrame(0); });
+    }
+
+    function exitEditor() { stopPlay(); goToScreen('styleScreen'); }
+
+    function updateCanvasSize() {
+      const r = ASPECT_RATIOS.find(a => a.id === state.aspect) || ASPECT_RATIOS[0];
+      canvas.width = r.w; canvas.height = r.h;
+      fitCanvasToStage(); renderFrame(state.currentTime);
+    }
+
+    function startAudioClock(offsetSec) {
+      stopAudioClock();
+      if (!state.audioBuffer) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!state.playCtx) state.playCtx = new AudioCtx();
+      if (state.playCtx.state === 'suspended') state.playCtx.resume();
+      const src = state.playCtx.createBufferSource();
+      src.buffer = state.audioBuffer;
+      src.connect(state.playCtx.destination);
+      const safeOffset = Math.max(0, Math.min(state.duration - 0.05, offsetSec));
+      src.start(0, safeOffset);
+      state.playSource = src;
+      state.playStartCtxTime = state.playCtx.currentTime;
+      state.playOffset = safeOffset;
+    }
+
+    function stopAudioClock() {
+      if (state.playSource) {
+        try { state.playSource.stop(); state.playSource.disconnect(); } catch (e) {}
+        state.playSource = null;
+      }
+    }
+
+    function togglePlay() {
+      if (state.isPlaying) { stopPlay(); return; }
+      state.isPlaying = true;
+      document.getElementById('playPauseBtn').textContent = '⏸';
+      startAudioClock(state.currentTime);
+      let fallbackStart = performance.now(), fallbackOffset = state.currentTime;
+
+      function loop() {
+        if (!state.isPlaying) return;
+        let t = (state.playCtx && state.playSource)
+          ? state.playOffset + (state.playCtx.currentTime - state.playStartCtxTime)
+          : fallbackOffset + (performance.now() - fallbackStart) / 1000;
+
+        if (t >= state.duration) {
+          t = 0; fallbackStart = performance.now(); fallbackOffset = 0; startAudioClock(0);
+        }
+
+        state.currentTime = t;
+        document.getElementById('timelineSlider').value = t;
+        document.getElementById('timeLabel').textContent = `${t.toFixed(1)}s / ${state.duration.toFixed(1)}s`;
+
+        const syncedT = t - state.syncOffset;
+        const idx = state.words.findIndex(w => syncedT >= w.start && syncedT <= w.end);
+        if (idx >= 0 && idx !== state.selectedWordIdx) {
+          state.selectedWordIdx = idx;
+          if (state.activeTab === 'scenes') highlightActiveSceneWord(idx);
+        }
+        renderFrame(t);
+        state.rafId = requestAnimationFrame(loop);
+      }
+      state.rafId = requestAnimationFrame(loop);
+    }
+
+    function stopPlay() {
+      state.isPlaying = false;
+      document.getElementById('playPauseBtn').textContent = '▶';
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      stopAudioClock();
+      if (state.activeTab === 'scenes') renderEditorPanel();
+    }
+
+    function seekVideo(val) {
+      state.currentTime = parseFloat(val);
+      if (state.isPlaying) startAudioClock(state.currentTime);
+      document.getElementById('timeLabel').textContent = `${state.currentTime.toFixed(1)}s / ${state.duration.toFixed(1)}s`;
+      const syncedT = state.currentTime - state.syncOffset;
+      const idx = state.words.findIndex(w => syncedT >= w.start && syncedT <= w.end);
+      if (idx >= 0) { state.selectedWordIdx = idx; if (state.activeTab === 'scenes') renderEditorPanel(); }
+      renderFrame(state.currentTime);
+    }
+
+    function highlightActiveSceneWord(idx) {
+      const sceneIdx = Math.floor(idx / 3);
+      document.querySelectorAll('.scene-card').forEach((card, s) => {
+        const isAct = s === sceneIdx;
+        card.classList.toggle('active-scene', isAct);
+        if (isAct) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      document.querySelectorAll('.scene-word-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.widx) === idx);
+      });
+      const inp = document.getElementById('activeWordInput');
+      if (inp && document.activeElement !== inp && state.words[idx]) inp.value = state.words[idx].text;
+    }
+
+    function drawLiveProceduralBg(W, H, t) {
+      ctx.fillStyle = state.bgColor; ctx.fillRect(0, 0, W, H);
+      if (!state.liveBg || state.bgColor === '#00ff00' || state.bgColor === '#000000' || state.bgColor === '#FAF5E8') return;
+      const x1 = W * (0.3 + 0.25 * Math.sin(t * 0.7)), y1 = H * (0.35 + 0.2 * Math.cos(t * 0.5));
+      const g1 = ctx.createRadialGradient(x1, y1, 20, x1, y1, W * 0.65);
+      g1.addColorStop(0, 'rgba(168, 85, 247, 0.28)'); g1.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+      const x2 = W * (0.7 + 0.2 * Math.cos(t * 0.6)), y2 = H * (0.68 + 0.18 * Math.sin(t * 0.8));
+      const g2 = ctx.createRadialGradient(x2, y2, 10, x2, y2, W * 0.55);
+      g2.addColorStop(0, 'rgba(232, 121, 249, 0.22)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawStickerAsset(asset, x, y, size, t) {
+      if (!asset) return;
+      let drawable = asset.img;
+      if (asset.type === 'animated' && asset.frames && asset.frames.length) {
+        const frameIdx = Math.floor(t * (asset.fps || 12)) % asset.frames.length;
+        drawable = asset.frames[frameIdx];
+      }
+      if (!drawable) return;
+      const iw = drawable.width || size, ih = drawable.height || size;
+      const ratio = iw / Math.max(1, ih);
+      const dw = ratio >= 1 ? size : size * ratio;
+      const dh = ratio >= 1 ? size / ratio : size;
+      ctx.drawImage(drawable, x - dw / 2, y - dh / 2, dw, dh);
+    }
+
+    /* ================= 60FPS HUMAN-EDITED STICKER + TYPOGRAPHY RENDERER ================= */
+    function renderFrame(rawTime, isExporting = false) {
+      const W = canvas.width, H = canvas.height;
+      const t = Math.max(0, rawTime - state.syncOffset);
+      ctx.clearRect(0, 0, W, H);
+
+      if (state.bgImage) {
+        ctx.drawImage(state.bgImage, 0, 0, W, H);
+        ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(0, 0, W, H);
+      } else {
+        drawLiveProceduralBg(W, H, rawTime);
+      }
+
+      // 1. Ambient Top Swinging Sticker (Pendulum Physics)
+      if (state.isProMode && state.ambientStickers && state.ambientTopAsset) {
+        ctx.save();
+        ctx.translate(W * 0.5, 0);
+        ctx.rotate(Math.sin(rawTime * 2.4) * 0.18);
+        ctx.strokeStyle = state.bgColor === '#FAF5E8' ? 'rgba(20,20,20,0.35)' : 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, H * 0.08); ctx.stroke();
+        drawStickerAsset(state.ambientTopAsset, 0, H * 0.11, Math.min(W, H) * 0.17, rawTime);
+        ctx.restore();
+      }
+
+      if (state.words.length) {
+        let activeIdx = state.words.findIndex(w => t >= w.start && t <= w.end);
+        if (activeIdx === -1) activeIdx = Math.max(0, state.words.filter(w => t >= w.start).length - 1);
+
+        const sceneIdx = Math.floor(activeIdx / 3);
+        const sceneStart = sceneIdx * 3;
+        const sceneWords = state.words.slice(sceneStart, sceneStart + 3);
+        const sceneFirstStart = sceneWords[0]?.start || 0;
+        const sceneLastEnd = sceneWords[sceneWords.length - 1]?.end || (sceneFirstStart + 1);
+        const sceneDur = Math.max(0.3, sceneLastEnd - sceneFirstStart);
+        const sceneProgress = Math.max(0, Math.min(1, (t - sceneFirstStart) / sceneDur));
+
+        const timeToExit = sceneLastEnd - t;
+        let sceneAlpha = 1, exitZoom = 0;
+        if (timeToExit < 0.11 && timeToExit >= 0 && sceneStart + 3 < state.words.length) {
+          const ex = 1 - (timeToExit / 0.11);
+          sceneAlpha = 1 - ex * 0.85;
+          exitZoom = ex * 0.03;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = sceneAlpha;
+        const camZoom = 1 + sceneProgress * 0.04 + exitZoom;
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W / 2, -H / 2);
+
+        const isWide = W >= H;
+        if (state.layoutMode === 'editorial') {
+          const hasBotSticker = state.isProMode && state.sceneStickers[sceneIdx] && state.sceneStickers[sceneIdx].pos !== 'top-right';
+          const baseY = hasBotSticker ? H * 0.42 : H * 0.48;
+          const gapY = isWide ? 64 : 78;
+          const offsets = sceneWords.length === 1
+            ? [{ x: W * 0.50, y: baseY }]
+            : (sceneWords.length === 2
+              ? [{ x: W * 0.45, y: baseY - gapY * 0.55 }, { x: W * 0.54, y: baseY + gapY * 0.55 }]
+              : [{ x: W * 0.43, y: baseY - gapY }, { x: W * 0.50, y: baseY }, { x: W * 0.56, y: baseY + gapY }]);
+
+          sceneWords.forEach((w, idx) => {
+            if (t < w.start - 0.015) return;
+            const localT = Math.max(0, t - w.start);
+            const revealDur = Math.max(0.14, Math.min(0.28, (w.end - w.start) * 0.72));
+            const rawP = Math.min(1, localT / revealDur);
+            const ease = easeOutQuint(rawP);
+            const pos = offsets[idx] || { x: W / 2, y: baseY };
+            const scale = w.sizeScale || 1.0;
+
+            ctx.save();
+            let fontStr, txt;
+            if (w.role === 'cursive') {
+              fontStr = `400 ${Math.round((isWide ? 54 : 62) * scale)}px "Satisfy", Georgia, cursive`;
+              txt = w.text.toLowerCase();
+            } else if (w.role === 'hero') {
+              fontStr = `900 ${Math.round((isWide ? 58 : 66) * scale)}px "${state.fontFamily}", sans-serif`;
+              txt = w.text.toUpperCase();
+            } else {
+              fontStr = `800 ${Math.round((isWide ? 36 : 40) * scale)}px "${state.fontFamily}", sans-serif`;
+              txt = w.text.toUpperCase();
+            }
+
+            ctx.font = fontStr; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const tw = Math.min(W * 0.88, ctx.measureText(txt).width + 32);
+            const drawX = Math.max(tw / 2 + 24, Math.min(W - tw / 2 - 24, pos.x));
+            const slideY = (1 - ease) * 16;
+            ctx.globalAlpha = sceneAlpha * Math.min(1, ease * 1.3);
+
+            if (w.anim === 'wipe') {
+              ctx.beginPath();
+              ctx.rect(drawX - tw / 2 - 14, pos.y - 80 * scale, (tw + 28) * ease, 160 * scale);
+              ctx.clip();
+            } else if (w.anim === 'pop') {
+              const sc = 0.76 + 0.24 * easeOutBack(rawP);
+              ctx.translate(drawX, pos.y + slideY); ctx.scale(sc, sc); ctx.translate(-drawX, -(pos.y + slideY));
+            } else if (w.anim === 'glitch' && rawP < 0.65) {
+              ctx.translate((Math.random() - 0.5) * 12, 0);
+            }
+
+            if (state.shadowEnabled && w.role === 'hero') { ctx.shadowColor = w.color; ctx.shadowBlur = 22; }
+            ctx.fillStyle = w.color;
+            ctx.fillText(txt, drawX, pos.y + slideY, W * 0.88);
+            ctx.restore();
+          });
+        } else {
+          const baseY = H * 0.50, lineGap = isWide ? 68 : 84;
+          sceneWords.forEach((w, idx) => {
+            const isCurrent = (sceneStart + idx) === activeIdx;
+            const revealDur = Math.max(0.14, Math.min(0.24, (w.end - w.start) * 0.7));
+            const rawP = Math.min(1, Math.max(0, t - w.start) / revealDur);
+            const ease = easeOutQuint(rawP);
+            const yPos = baseY + (idx - (sceneWords.length - 1) / 2) * lineGap;
+            const scale = w.sizeScale || 1.0;
+
+            ctx.save();
+            const sc = isCurrent ? (0.86 + 0.20 * easeOutBack(rawP)) : 0.85;
+            ctx.globalAlpha = sceneAlpha * (isCurrent ? Math.min(1, 0.35 + ease * 0.65) : 0.36);
+            ctx.translate(W / 2, yPos + (isCurrent ? (1 - ease) * 14 : 0)); ctx.scale(sc, sc);
+            ctx.font = `900 ${Math.round((isWide ? 54 : 64) * scale)}px "${state.fontFamily}", sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const txt = w.text.toUpperCase();
+            if (state.shadowEnabled && isCurrent) { ctx.shadowColor = w.color; ctx.shadowBlur = 22; }
+            ctx.lineWidth = 8; ctx.strokeStyle = '#050508'; ctx.strokeText(txt, 0, 0, W * 0.88);
+            ctx.fillStyle = isCurrent ? w.color : '#e5e7eb'; ctx.fillText(txt, 0, 0, W * 0.88);
+            ctx.restore();
+          });
+        }
+
+        // 2. Human-Edited Smart Placement Scene Sticker (100% Visible Safe-Zone Framing — Never Clipped!)
+        const sceneSt = state.sceneStickers[sceneIdx];
+        if ((state.isProMode && sceneSt && sceneSt.asset) || state.customOverlayImg) {
+          const localT = Math.max(0, t - sceneFirstStart);
+          const popP = easeOutBack(localT / 0.28);
+          const slideP = easeOutQuint(localT / 0.26);
+          const stSize = Math.min(W, H) * 0.34;
+          const pos = sceneSt?.pos || 'bottom';
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+          if (state.customOverlayImg) {
+            ctx.translate(W * 0.5, H * 0.74); ctx.scale(popP, popP);
+            ctx.drawImage(state.customOverlayImg, -stSize/2, -stSize/2, stSize, stSize);
+          } else if (pos === 'left-peek') {
+            // Slides cleanly into safe visible left-bottom area (no clipping!)
+            const startX = -stSize * 0.25;
+            const targetX = Math.max(stSize * 0.60, W * 0.24);
+            const x = startX + slideP * (targetX - startX);
+            const y = H * 0.73 + Math.sin(localT * 4.2) * 5;
+            ctx.translate(x, y); ctx.rotate(0.08);
+            drawStickerAsset(sceneSt.asset, 0, 0, stSize, rawTime);
+          } else if (pos === 'right-peek') {
+            const startX = W + stSize * 0.25;
+            const targetX = Math.min(W - stSize * 0.60, W * 0.76);
+            const x = startX + slideP * (targetX - startX);
+            const y = H * 0.73 + Math.sin(localT * 4.2) * 5;
+            ctx.translate(x, y); ctx.rotate(-0.08);
+            drawStickerAsset(sceneSt.asset, 0, 0, stSize, rawTime);
+          } else if (pos === 'top-right') {
+            ctx.translate(W * 0.74, H * 0.22 + Math.sin(localT * 4.5) * 5);
+            ctx.scale(popP, popP);
+            drawStickerAsset(sceneSt.asset, 0, 0, stSize * 0.80, rawTime);
+          } else if (pos === 'under-word') {
+            ctx.translate(W * 0.5, H * 0.72 + Math.sin(localT * 4.5) * 5);
+            ctx.scale(popP, popP);
+            drawStickerAsset(sceneSt.asset, 0, 0, stSize * 0.86, rawTime);
+          } else if (pos === 'bottom-left') {
+            ctx.translate(W * 0.30, H * 0.74 + (1 - slideP) * 55);
+            ctx.scale(popP, popP);
+            drawStickerAsset(sceneSt.asset, 0, 0, stSize, rawTime);
+          } else {
+            // bottom / bottom-right — bold & clearly framed like reference video
+            const tx = pos === 'bottom' ? W * 0.50 : W * 0.70;
+            ctx.translate(tx, H * 0.74 + (1 - slideP) * 55);
+            ctx.scale(popP, popP);
+            drawStickerAsset(sceneSt.asset, 0, 0, stSize, rawTime);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // 3. Ambient Bottom Walking Cat (Progress Bar from Left to Right)
+      if (state.isProMode && state.ambientStickers && state.ambientBottomAsset) {
+        const prog = Math.max(0, Math.min(1, rawTime / Math.max(0.5, state.duration)));
+        const catSize = Math.min(W, H) * 0.14;
+        const catX = catSize * 0.6 + prog * (W - catSize * 1.2);
+        const catY = H - catSize * 0.58 + Math.abs(Math.sin(rawTime * 10)) * -5;
+        ctx.save();
+        drawStickerAsset(state.ambientBottomAsset, catX, catY, catSize, rawTime);
+        ctx.restore();
+      }
+
+      // 4. Export Watermark (Top-Left)
+      if (isExporting && !state.watermarkRemoved) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 12, 22, 0.58)';
+        roundRect(ctx, 20, 20, 132, 38, 19); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.font = '800 18px "Montserrat", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('AX EDIT', 86, 40);
+        ctx.restore();
+      }
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r); c.closePath();
+    }
+
+    /* ================= 6 EDITOR TABS ================= */
+    function switchEditorTab(tab, btn) {
+      state.activeTab = tab;
+      document.querySelectorAll('.ed-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderEditorPanel();
+    }
+
+    function renderEditorPanel() {
+      const box = document.getElementById('panelContent');
+      const w = state.words[state.selectedWordIdx] || state.words[0];
+      const activeSceneIdx = Math.floor(state.selectedWordIdx / 3);
+
+      if (state.activeTab === 'scenes') {
+        let scenesHtml = '';
+        for (let s = 0; s < state.words.length; s += 3) {
+          const sNum = Math.floor(s / 3);
+          const slice = state.words.slice(s, s + 3);
+          const sStart = slice[0]?.start.toFixed(1) || '0.0';
+          const sEnd = slice[slice.length - 1]?.end.toFixed(1) || '0.0';
+          scenesHtml += `
+            <div class="scene-card ${sNum === activeSceneIdx ? 'active-scene' : ''}">
+              <div class="scene-meta">
+                <span>Scene ${sNum + 1}</span>
+                <span>${sStart}s – ${sEnd}s</span>
+              </div>
+              <div class="scene-words-row">
+                ${slice.map((wd, offset) => {
+                  const realIdx = s + offset;
+                  return `<button class="scene-word-btn ${realIdx === state.selectedWordIdx ? 'selected' : ''}" data-widx="${realIdx}" onclick="selectWord(${realIdx})">${wd.text}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        box.innerHTML = `
+          <div class="scene-list">${scenesHtml}</div>
+          ${w ? `
+          <div class="word-inspector">
+            <div class="ctrl-row">
+              <input id="activeWordInput" class="mini-input" value="${w.text}" oninput="updateWord('text', this.value)" placeholder="Edit selected word..." />
+              <span style="font-size:0.72rem;color:#e2e8f0;font-weight:700;min-width:44px;text-align:right;" id="wordSizeLbl">${Math.round((w.sizeScale || 1) * 100)}%</span>
+            </div>
+            <div class="ctrl-row">
+              <span style="font-size:0.7rem;color:var(--text-muted);font-weight:700;">Size</span>
+              <input type="range" style="flex:1;accent-color:#D1B8FF;" min="0.6" max="1.6" step="0.05" value="${w.sizeScale || 1}"
+                oninput="updateWord('sizeScale', parseFloat(this.value)); document.getElementById('wordSizeLbl').textContent=Math.round(this.value*100)+'%';" />
+            </div>
+            <div class="swatch-row">${QUICK_COLORS.map(c => `<div class="swatch ${w.color === c ? 'active' : ''}" style="background:${c}" onclick="updateWord('color','${c}')"></div>`).join('')}</div>
+            <div class="ctrl-row">${['wipe', 'pop', 'slide', 'glitch', 'fade'].map(a => `<button class="pill-btn ${w.anim === a ? 'active' : ''}" onclick="updateWord('anim','${a}')">${a}</button>`).join('')}</div>
+          </div>` : ''}
+        `;
+        const activeCard = box.querySelector('.scene-card.active-scene');
+        if (activeCard) activeCard.scrollIntoView({ block: 'nearest' });
+
+      } else if (state.activeTab === 'overlays') {
+        const sc = state.sceneStickers[activeSceneIdx];
+        const positions = ['left-peek', 'bottom', 'bottom-right', 'top-right', 'under-word'];
+        box.innerHTML = `
+          <div style="font-size:0.76rem;color:#fde68a;font-weight:700;margin-bottom:8px;">Scene ${activeSceneIdx + 1} Sticker Controls</div>
+          <div class="ctrl-row">
+            <button class="pill-btn gold-btn" onclick="swapCurrentSceneSticker()">🔄 Swap Sticker</button>
+            <button class="pill-btn ${state.ambientStickers ? 'active' : ''}" onclick="state.ambientStickers=!state.ambientStickers;renderFrame(state.currentTime);renderEditorPanel();">🐱 Ambient Cat: ${state.ambientStickers ? 'ON' : 'OFF'}</button>
+          </div>
+          <div class="ctrl-row">
+            <input id="customStickerQuery" class="mini-input" value="${sc?.query || ''}" placeholder="Search meme or logo (e.g. confused cat, instagram)..." />
+            <button class="pill-btn active" onclick="searchCustomSceneSticker()">Search</button>
+          </div>
+          <div class="ctrl-row">
+            ${positions.map(p => `<button class="pill-btn ${sc?.pos === p ? 'active' : ''}" onclick="setSceneStickerPos('${p}')">${p}</button>`).join('')}
+          </div>
+          <div class="ctrl-row">
+            <input type="file" id="pngUpload" accept="image/*" style="display:none" onchange="handlePngOverlay(this)" />
+            <button class="pill-btn" onclick="document.getElementById('pngUpload').click()">📁 Custom PNG</button>
+            ${state.customOverlayImg ? `<button class="pill-btn" onclick="state.customOverlayImg=null;renderFrame(state.currentTime);renderEditorPanel();">✖ Clear PNG</button>` : ''}
+          </div>
+        `;
+
+      } else if (state.activeTab === 'config') {
+        box.innerHTML = `
+          <div style="font-size:0.76rem;color:#e9d5ff;font-weight:700;margin-bottom:6px;">Video Aspect Ratio</div>
+          <div class="ctrl-row">
+            ${ASPECT_RATIOS.map(r => `
+              <button class="pill-btn ${state.aspect === r.id ? 'active' : ''}" onclick="state.aspect='${r.id}';updateCanvasSize();renderEditorPanel();">
+                ${r.label} <span style="opacity:0.75;font-weight:600;">${r.desc}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div style="font-size:0.76rem;color:#d8b4fe;font-weight:700;margin:8px 0 4px;">Voice Sync Offset: <span id="syncValLabel">${state.syncOffset >= 0 ? '+' : ''}${state.syncOffset.toFixed(2)}s</span></div>
+          <div class="ctrl-row">
+            <input type="range" style="flex:1;accent-color:#9D71E8;" min="-1.0" max="1.0" step="0.02" value="${state.syncOffset}"
+              oninput="state.syncOffset=parseFloat(this.value);document.getElementById('syncValLabel').textContent=(state.syncOffset>=0?'+':'')+state.syncOffset.toFixed(2)+'s';renderFrame(state.currentTime);" />
+            <button class="pill-btn" onclick="state.syncOffset=-0.05;renderEditorPanel();renderFrame(state.currentTime);">Reset</button>
+          </div>
+          <div class="ctrl-row">
+            ${['Montserrat', 'Poppins', 'Bebas Neue'].map(f => `<button class="pill-btn ${state.fontFamily === f ? 'active' : ''}" onclick="state.fontFamily='${f}';renderFrame(state.currentTime);renderEditorPanel();">${f}</button>`).join('')}
+            <button class="pill-btn ${state.shadowEnabled ? 'active' : ''}" onclick="state.shadowEnabled=!state.shadowEnabled;renderFrame(state.currentTime);renderEditorPanel();">Glow: ${state.shadowEnabled ? 'ON' : 'OFF'}</button>
+          </div>
+        `;
+
+      } else if (state.activeTab === 'bg') {
+        const bgs = [{ c: '#FAF5E8', n: 'Editorial Cream', live: false }, { c: '#07050f', n: 'AX Dark', live: true }, { c: '#000000', n: 'Black (Blend)', live: false }, { c: '#00ff00', n: 'Green Screen', live: false }];
+        box.innerHTML = `
+          <div class="ctrl-row">${bgs.map(b => `<button class="pill-btn ${state.bgColor === b.c && !state.bgImage ? 'active' : ''}" onclick="state.bgImage=null;state.bgColor='${b.c}';state.liveBg=${b.live};renderFrame(state.currentTime);renderEditorPanel();">${b.n}</button>`).join('')}</div>
+          <div class="ctrl-row">
+            <button class="pill-btn ${state.liveBg ? 'active' : ''}" onclick="state.liveBg=!state.liveBg;renderFrame(state.currentTime);renderEditorPanel();">Live Motion BG: ${state.liveBg ? 'ON' : 'OFF'}</button>
+            <input type="file" id="bgImgUpload" accept="image/*" style="display:none" onchange="handleBgImage(this)" />
+            <button class="pill-btn" onclick="document.getElementById('bgImgUpload').click()">🖼 Custom Image</button>
+          </div>
+        `;
+
+      } else if (state.activeTab === 'styles') {
+        box.innerHTML = `<div class="ctrl-row">${STYLES.filter(s => !s.isPro || state.isProMode).map(s => `<button class="pill-btn ${state.selectedStyleId === s.id ? 'active' : ''}" onclick="applyQuickStyle('${s.id}')">${s.name}</button>`).join('')}</div>`;
+
+      } else if (state.activeTab === 'sound') {
+        box.innerHTML = `
+          <div class="ctrl-row">
+            <button class="pill-btn" onclick="playSfx('pop')">💥 Pop</button>
+            <button class="pill-btn" onclick="playSfx('whoosh')">💨 Whoosh</button>
+            <button class="pill-btn" onclick="playSfx('ding')">✨ Ding</button>
+            <button class="pill-btn" onclick="playSfx('bass')">🔊 Bass</button>
+          </div>
+        `;
+      }
+    }
+
+    function setSceneStickerPos(p) {
+      const idx = Math.floor(state.selectedWordIdx / 3);
+      if (state.sceneStickers[idx]) {
+        state.sceneStickers[idx].pos = p;
+        renderFrame(state.currentTime);
+        renderEditorPanel();
+      }
+    }
+
+    function selectWord(i) {
+      state.selectedWordIdx = i;
+      state.currentTime = Math.max(0, state.words[i].start + state.syncOffset + 0.03);
+      if (state.isPlaying) startAudioClock(state.currentTime);
+      document.getElementById('timelineSlider').value = state.currentTime;
+      document.getElementById('timeLabel').textContent = `${state.currentTime.toFixed(1)}s / ${state.duration.toFixed(1)}s`;
+      renderFrame(state.currentTime); renderEditorPanel();
+    }
+
+    function updateWord(prop, val) {
+      const w = state.words[state.selectedWordIdx]; if (!w) return;
+      w[prop] = val; renderFrame(state.currentTime);
+      if (prop !== 'text' && prop !== 'sizeScale') renderEditorPanel();
+    }
+
+    function handlePngOverlay(input) {
+      const f = input.files[0]; if (!f) return;
+      const img = new Image(); img.onload = () => { state.customOverlayImg = img; renderFrame(state.currentTime); renderEditorPanel(); };
+      img.src = URL.createObjectURL(f);
+    }
+
+    function handleBgImage(input) {
+      const f = input.files[0]; if (!f) return;
+      const img = new Image(); img.onload = () => { state.bgImage = img; renderFrame(state.currentTime); renderEditorPanel(); };
+      img.src = URL.createObjectURL(f);
+    }
+
+    function applyQuickStyle(id) {
+      const s = STYLES.find(x => x.id === id); if (!s) return;
+      state.selectedStyleId = s.id; state.layoutMode = s.mode; state.fontFamily = s.font;
+      state.bgColor = s.bg; state.baseTextColor = s.text; state.liveBg = s.liveBg; state.bgImage = null;
+      state.shadowEnabled = s.bg !== '#FAF5E8';
+      state.words.forEach((w, i) => {
+        const sceneIdx = Math.floor(i / 3);
+        w.color = w.role === 'hero' ? s.palette[sceneIdx % s.palette.length] : s.text;
+        w.anim = s.anim;
+      });
+      renderFrame(state.currentTime); renderEditorPanel(); showToast(`Applied ${s.name}`);
+    }
+
+    function playSfx(type) {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ac.createOscillator(); const gain = ac.createGain();
+      osc.connect(gain); gain.connect(ac.destination); const now = ac.currentTime;
+      if (type === 'pop') { osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(120, now + 0.12); }
+      else if (type === 'whoosh') { osc.type = 'triangle'; osc.frequency.setValueAtTime(180, now); osc.frequency.exponentialRampToValueAtTime(640, now + 0.22); }
+      else if (type === 'ding') { osc.frequency.setValueAtTime(880, now); osc.frequency.exponentialRampToValueAtTime(1320, now + 0.18); }
+      else { osc.type = 'sine'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(42, now + 0.35); }
+      gain.gain.setValueAtTime(0.35, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+      osc.start(now); osc.stop(now + 0.36);
+    }
+
+    /* ================= MP4 EXPORT + GALLERY SAVE / SHARE ================= */
+    function getBestVideoMime() {
+      const candidates = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      for (const m of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+      }
+      return 'video/webm';
+    }
+
+    function exportVideo() {
+      if (!canvas.captureStream || !window.MediaRecorder) return showToast('Open in Chrome to export video');
+      stopPlay();
+      const btn = document.getElementById('exportBtn');
+      const hud = document.getElementById('exportHud');
+      const fill = document.getElementById('exportBarFill');
+      const lbl = document.getElementById('exportPctLabel');
+
+      btn.textContent = 'Exporting...'; btn.disabled = true;
+      hud.classList.add('active'); fill.style.width = '1%'; lbl.textContent = '1%';
+
+      const mimeType = getBestVideoMime();
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+
+      // Merge original audio into exported video so it is NEVER muted
+      let expAudioCtx = null, expAudioSrc = null;
+      if (state.audioBuffer) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          expAudioCtx = new AudioCtx();
+          const dest = expAudioCtx.createMediaStreamDestination();
+          expAudioSrc = expAudioCtx.createBufferSource();
+          expAudioSrc.buffer = state.audioBuffer;
+          expAudioSrc.connect(dest);
+          const audioTracks = dest.stream.getAudioTracks();
+          if (audioTracks.length) tracks.push(audioTracks[0]);
+        } catch (e) { console.warn('Audio merge fallback:', e); }
+      }
+
+      const combinedStream = new MediaStream(tracks);
+      let recorder;
+      try {
+        recorder = new MediaRecorder(combinedStream, { mimeType });
+      } catch (e) {
+        recorder = new MediaRecorder(combinedStream);
+      }
+
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        if (expAudioSrc) { try { expAudioSrc.stop(); } catch (e) {} }
+        if (expAudioCtx && expAudioCtx.close) { try { expAudioCtx.close(); } catch (e) {} }
+
+        const blob = new Blob(chunks, { type: recorder.mimeType || mimeType });
+        if (state.exportedUrl) URL.revokeObjectURL(state.exportedUrl);
+        state.exportedBlob = blob;
+        state.exportedMime = recorder.mimeType || mimeType;
+        const finalExt = state.exportedMime.includes('mp4') ? 'mp4' : 'webm';
+        state.exportedFileName = `AX_EDIT_${Date.now()}.${finalExt}`;
+        state.exportedUrl = URL.createObjectURL(blob);
+
+        const vid = document.getElementById('exportedVideoPreview');
+        vid.src = state.exportedUrl;
+        document.getElementById('exportFormatInfo').textContent =
+          `Format: .${finalExt.toUpperCase()} (With Audio) · ${(blob.size / 1048576).toFixed(2)} MB · ${state.watermarkRemoved ? 'No Watermark' : 'AX EDIT Watermark'}`;
+
+        btn.textContent = 'Export'; btn.disabled = false;
+        hud.classList.remove('active');
+        renderFrame(state.currentTime, false);
+        openModal('exportReadyModal');
+      };
+
+      recorder.start();
+      if (expAudioSrc) expAudioSrc.start(0);
+      const startTs = performance.now();
+      function recLoop(ts) {
+        const elapsed = (ts - startTs) / 1000;
+        const pct = Math.max(1, Math.min(100, (elapsed / state.duration) * 100));
+        fill.style.width = `${pct.toFixed(1)}%`;
+        lbl.textContent = `${Math.round(pct)}%`;
+        if (elapsed >= state.duration) { recorder.stop(); return; }
+        renderFrame(elapsed, true);
+        requestAnimationFrame(recLoop);
+      }
+      requestAnimationFrame(recLoop);
+    }
+
+    function downloadExportedVideo() {
+      if (!state.exportedUrl) return;
+      const a = document.createElement('a');
+      a.href = state.exportedUrl;
+      a.download = state.exportedFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('💾 Saving to Downloads...');
+    }
+
+    async function shareExportedVideo() {
+      if (!state.exportedBlob) return;
+      try {
+        const file = new File([state.exportedBlob], state.exportedFileName, { type: state.exportedMime });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'AX EDIT Video' });
+          showToast('✅ Shared / Saved!');
+        } else {
+          downloadExportedVideo();
+          showToast('Opened direct download');
+        }
+      } catch (e) {
+        if (e.name !== 'AbortError') downloadExportedVideo();
+      }
+    }
+
+    refreshCreditUI();
+    updateModeStatusUI();
+  </script>
+</body>
+</html>
